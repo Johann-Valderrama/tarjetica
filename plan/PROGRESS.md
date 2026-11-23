@@ -1,18 +1,54 @@
 # PROGRESS · PRP-TD-001 Tarjeta de presentación digital   (código: `C:\OPS\_VelOS\proyectos\tarjetica\`, publicado en https://github.com/Johann-Valderrama/tarjetica)
 
 > Bitácora de ejecución. Fuente de verdad durable: un agente nuevo retoma en frío leyendo este archivo
-> más el PRP. Lo que deba sobrevivir a la sesión va aquí, no al chat.
+> más el plan vigente. Lo que deba sobrevivir a la sesión va aquí, no al chat.
 >
 > **META ORIGINAL (escrita al nacer, NUNCA se reescribe):** que cualquier persona pueda crear y regalar
 > su propia tarjeta de presentación digital, sin cuenta y sin servidor, para reemplazar el papel.
 
 ## Objetivo / contexto
 
-- PRP que gobierna este trabajo: `C:\OPS\_VelOS\proyectos\tarjetica\plan\PRP-TD-001-tarjeta-digital-regalo.md` (leer PRIMERO).
+- Plan vigente de v2: `C:\OPS\_VelOS\proyectos\tarjetica\plan\PLAN-ola-2-propuesta.md` (leer completo primero, después del bootstrap OPS). El PRP-TD-001 conserva la referencia histórica y compatibilidad de v1; no gobierna el alcance nuevo.
 - Referencia a replicar: `C:\OPS\_VelOS\proyectos\Personal landing page` (tarjeta de Johann en producción).
 - El código vive en su propio repositorio público: vive en el repo `tarjetica` (D3), en `C:\OPS\_VelOS\proyectos\tarjetica\`, ya publicado (el gate 🙋 del remoto se cerró el 2026-09-04).
 
 ## Estado
+
+### Plan consolidado para ejecución en Claude · 2026-09-16 · Codex
+
+- El dueño pidió incorporar la evaluación y dejar un arranque ejecutable para Claude. Fuente única:
+  [PLAN-ola-2-propuesta.md](C:/OPS/_VelOS/proyectos/tarjetica/plan/PLAN-ola-2-propuesta.md), leído completo
+  y reestructurado preservando P1–P12. Incluye modularidad, API documentada y consumidor sin UI;
+  CLI/MCP quedan como adaptadores futuros según caso de uso.
+- Contratos C0/C1 antes de persistencia; cuentas antes de mutaciones; borrado después de medios/reclamos.
+  Monitor y disparador de purga son excepciones de infraestructura en main, aplicación solo en v2.
+- G1 sigue abierto: recuperación con código adicional, dispositivo autorizado o cambio explícito de
+  garantía con recuperación asistida. La opción recomendada no se tomó por el dueño.
+- Validación documental: grafo de 30 unidades sin problemas. No se implementaron U0/v2 ni se ejecutaron
+  pruebas funcionales. Documentos locales sin commit; preservarlos y registrarlos antes de R2.
+- Sol high comprobó el plan consolidado: P1–P12 conservados y G1 abierto. Se incorporaron sus ajustes:
+  esquema/API locales no esperan monitor remoto; monitor sí bloquea aceptación final; transición de
+  purga/alertas a producción o fork queda explícita, con reactivación tras deshabilitado.
+- El archivo externo de Claude remite al plan canónico. Las entradas siguientes conservan historia;
+  el kickoff vigente reemplaza instrucciones y secuencias antiguas. Sin push, despliegue ni fusión.
+
+### Evaluación del plan v2 · 2026-09-16 · Codex + Sol high (checkpoint anterior)
+
+- Dueño del checkpoint: Codex director. Revisión solicitada por el dueño; plan completo leído,
+  `mem_context` de Engram consultado en `ops` y una ronda de debate con Sol high, solo lectura.
+- Informe: [REVISION-v2-2026-09-16.md](C:/OPS/_VelOS/proyectos/tarjetica/plan/REVISION-v2-2026-09-16.md).
+  Conserva P1 a P12; recomienda cerrar identidad/permisos, recuperación de claves y ciclo de vida antes
+  de U2. U4 tiene dos fallos verificados: cron solo en la rama predeterminada y API elegida no disponible
+  en Neon Free. También se precisan respaldo irrevocable, aislamiento local, métricas y pruebas de v2.
+- Evidencia: `main` en `db2c6ee`, limpio al comenzar; sin rama `v2` local, en worktrees ni en remoto.
+  El cuerpo del plan externo coincide con el del repo; solo difiere su encabezado de aprobación.
+- Solo documentación de evaluación. No se implementó U0/v2, no se cambió el plan aprobado y no se
+  ejecutaron pruebas funcionales, commit, push ni despliegue. Siguiente acción recomendada: incorporar
+  las correcciones del informe y resolver el contrato de recuperación antes de ejecutar persistencia.
+- Complemento pedido por el dueño: la ausencia de `v2` es normal porque aún es un plan. La evaluación
+  incorpora modularidad y consumo programático conforme a `arquitectura.md` y `era-agentica.md` de OPS:
+  contratos documentados, lógica reutilizable, permisos para automatización y prueba sin UI; CLI/MCP
+  como adaptadores según caso de uso, sin imponer los tres transportes simultáneamente.
 
 ### v2 PLANEADA Y APROBADA, se ejecuta en rama `v2` desde un chat nuevo · 2026-09-16 · Opus.H
 
@@ -108,15 +144,37 @@
   llegar): proyecto Neon en la organización de Zelandia con rama `pruebas`; cadena de conexión en Vercel
   solo para Preview de la rama `v2`; cliente OAuth de Google; llave de la API de Neon como secreto de
   GitHub; correos de administrador para la vista de métricas.
-- **OK al costo del equipo legal (Ola 2.L)** antes de lanzarlo: estimado 1 a 1,6 millones de tokens.
+- **G1 de v2:** CERRADO el 2026-09-16, opción A (Google más código de recuperación que guarda el dueño;
+  conserva P1). Registrado en `DECISIONES.md`; C1 lo implementa.
+- **G2 legal:** autorizar lotes y costo antes de lanzarlos; 1–1,6 millones de tokens era una estimación sin medir, no presupuesto aprobado. Cierre profesional antes de terceros.
 - **Gate final de v2:** fusionar en `main`, dejar en standby o descartar.
 
 ## Next action
 
-🤖 Chat nuevo con `Opus.H` como director. Leer `plan/PLAN-ola-2-propuesta.md` completo. Ejecutar U0 en
-`main` (`Sonnet.L`), crear la rama `v2` y seguir el esqueleto: 2.R, 2.A, 2.B, 2.C, luego 2.D, 2.E y 2.M, y
-al final U10. La Ola 2.L arranca en paralelo solo tras el OK del dueño al costo. Una unidad, un commit,
-`verificador-qa` antes de integrar, `pnpm build` antes de los e2e. Sin push ni producción sin OK.
+🤖 Abrir Claude con Opus.H y pegar la frase de «CÓMO EMPEZAR» del plan vigente (revisada el
+2026-09-16 por Fable con Johann; ver checkpoint de esa fecha). Seguir su «Kickoff autónomo»: bootstrap,
+Engram ops, commit local de docs, worktree v2, validar grafo, U0/R2/C0/C1 (G1 ya elegido: A).
+Continuar unidades independientes hasta el primer bloqueo real. Construir v2 en v2; U0/monitor en main
+con las excepciones explícitas. No seguir la secuencia histórica 2.R–2.M. Verificar con build nuevo y
+evidencia; permisos externos y cierre legal según los gates del plan.
+
+### Frase de arranque revisada, G1 elegido y régimen de docs · 2026-09-16 · Fable (director OPS) + Johann
+
+- Revisión de la frase de Astra contra el plan, la política OPS y el estado git real (1 Explore Sonnet).
+  Mejoras incorporadas en «CÓMO EMPEZAR»: commit local de docs antes de crear `v2` (la frase anterior
+  decía "sin commit" y era ambigua), worktree propio para `v2` (el checkout de `main` sirve producción
+  local en el 3988), Fable excluido como director y worker (cripto), U0 sin reescribir historial, guardas
+  de `.env.local` y de comandos Vercel/Neon, L1 solo con G2, condición de parada explícita, ruta correcta
+  de la copia histórica `piped-stirring-horizon.md`.
+- Decisiones del dueño, en `DECISIONES.md`: G1 = A; agent-ready sin unidad nueva (criterios en C0 y V0);
+  `PRP-TD-002` se promueve a PRP vivo de v2 con el director como único escritor.
+- Atacante Sonnet sobre las recomendaciones: dos objeciones válidas incorporadas (PRP con un solo
+  escritor para evitar colisión de escritura en el grafo; `is-agentic` con versión fijada, nunca
+  `@latest`).
+- Investigación agent-ready (6 Sonnet, fuentes primarias) registrada en OPS: regla `era-agentica.md`,
+  sección "El agente es un usuario", y guía técnica Pilar 5 y 5.3. Tarjetica ya cumple lo básico
+  (labels, `aria-label`, `main`/`header`, `llms.txt`, `robots`, JSON-LD).
+- No se implementó ninguna unidad ni se corrieron pruebas. Documentos siguen sin commit a propósito.
 
 
 ### Aviso de Privacidad y titularidad de terceros · 2026-09-15
@@ -452,7 +510,7 @@ el QR adentro, que sigue siendo escaneable despues de comprimir.
 `C:\OPS\_VelOS\proyectos\tarjetica\`, y **ya está publicado**:
 https://github.com/Johann-Valderrama/tarjetica (público, MIT detectado por GitHub). FASE 0 cerrada el 2026-09-03. Producto: **Tarjetica**.
 
-## Next action
+## Next action histórico de v1 (superado para v2)
 
 🤖 **No queda ninguna unidad de agente del PRP.** El producto esta completo y **publicado** desde el
 2026-09-10 en **https://tarjetica-app.vercel.app**, en la cuenta personal de Johann.

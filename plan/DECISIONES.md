@@ -650,3 +650,17 @@
   se calcula sobre aperturas con el botón visible. P5c no se leen conclusiones de un botón antes de 1.000
   aperturas con ese botón visible. En `v2` se reabre el candado de métricas solo para `/c/`; `/t` sigue
   prohibida : Johann.
+- 2026-09-16 **G1 recuperación de claves de v2: opción A, Google más un código de recuperación que guarda
+  el dueño; conserva P1 (el operador no puede descifrar).** Riesgo aceptado: perder el código Y todos los
+  dispositivos deja los datos irrecuperables. B (autorizar dispositivo desde uno habilitado) puede sumarse
+  después como comodidad. No se derivan claves de correo, `sub` de Google ni tokens : Johann, con
+  recomendación del plan.
+- 2026-09-16 **Agent-ready sin unidad nueva (T1):** C0 fija la convención de UI accesible para los workers
+  (HTML nativo, nombres accesibles, landmarks, `data-testid` estables); V0 corre `is-agentic` con versión
+  fijada sobre el preview cuando G3 autorice URL pública, o axe local si no, y registra el puntaje. Aplica
+  solo a la superficie pública; la tarjeta cifrada del receptor sigue bloqueada a crawlers por P1. Base:
+  regla `era-agentica` de OPS, sección "El agente es un usuario" : Johann.
+- 2026-09-16 **Documentación SDD de v2 (D1):** `PRP-TD-002` se promueve en R2 a PRP vivo de v2 (sin
+  "borrador", criterios EARS por unidad, enlaces a P1–P12 y G1). PRP, PROGRESS y DECISIONES los escribe
+  solo el director al integrar cada unidad; cada feature deja un README de "cómo funciona" en su carpeta;
+  V0 actualiza README y `_PROYECTO.md` : Johann.

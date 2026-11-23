@@ -1,527 +1,207 @@
-> ✅ **APROBADO por el dueño el 2026-09-16 para ejecutarse en un chat nuevo.** Reemplaza a
-> `PRP-TD-002-cuentas-y-foto-borrador.md`, que queda SUPERADO. La versión anterior de este plan (gates G-A
-> a G-F, 2026-09-15) está en el historial de git, commit `f0479ee`.
+# Tarjetica v2 · Plan de ejecución para Claude
 
-# Tarjetica v2 en la rama `v2`: cuentas, foto cifrada, miniatura y enlace corto
+> Fuente única de ejecución: `C:\OPS\_VelOS\proyectos\tarjetica\plan\PLAN-ola-2-propuesta.md`.
+> Alcance P1–P12 aprobado el 2026-09-16. Revisión técnica integrada a petición del dueño después del debate Codex + Sol high; incluye modularidad y consumo por agentes de OPS.
+> La copia `C:\Users\OswyDesktop.0\.claude\plans\piped-stirring-horizon.md` es histórica. No sobrescribir este documento con ella.
+> Reemplaza el esqueleto anterior; `PRP-TD-002` se promueve a PRP vivo de v2 en R2 (decisión D1). G1 de recuperación: el dueño eligió la opción A el 2026-09-16 (ver `DECISIONES.md`); C1 la implementa, no la re-pregunta.
 
-> **PARA RETOMAR (2026-09-16).** Dirección nueva: v2 exploratoria en la rama `v2`, `main` congelada como v1.
-> Encuesta P1 a P12 respondida completa, con P5b y P5c. Decisiones registradas en `DECISIONES.md`;
-> estado y siguiente acción en `PROGRESS.md`.
+## CÓMO EMPEZAR
 
-## DIRECCIÓN NUEVA (2026-09-16): v2 se explora en la rama `v2`
+**Claude: Opus.H, director.** Frase revisada el 2026-09-16 por Fable con Johann (sobre la frase de Astra): agrega G1 decidido, alcance de sesión, aislamiento en worktree, guardas de secretos y de historial, agent-ready sin unidad nueva y régimen de documentación SDD. Permisos de la sesión: edición y git local en el repo de tarjetica y su worktree; push, deploy, fusión y comandos de Vercel/Neon denegados.
 
-Decisión del dueño: la ola 2 deja de ser "una capa que se agrega a v1 con cuidado" y pasa a ser **v2
-exploratoria en una rama `v2`**, sin los límites que v1 se puso por no tener servidor. `main` queda como
-v1 congelada con sus reglas (sin base, sin fotos alojadas). Al final se decide si `v2` se fusiona o no.
+Frase autosuficiente para pegar en Claude:
 
-**Cómo se garantiza que v1 no se toca, de forma mecánica y no por disciplina:** mismo proyecto de Vercel;
-`v2` sale como despliegue de vista previa; la variable de conexión a Neon (rama `pruebas`) se declara
-**solo para el entorno Preview de la rama `v2`**. Producción (`main`) no la tiene, así que v1 no puede
-hablar con la base aunque el código existiera.
+```text
+Ejecuta el plan de Tarjetica en C:\OPS\_VelOS\proyectos\tarjetica (repo git propio y PÚBLICO).
 
-**Qué cambia de los gates de abajo:** G-A (opcional o reemplazo) se decide al fusionar, no antes. G-B
-(alcance recortado) queda superado: v2 explora el alcance completo, miniatura incluida. G-C a G-F se
-reemplazan por las respuestas de la encuesta P1 a P12. **Lo único que NO se levanta** es la ley: explorar
-con datos de prueba sí, abrirle v2 a personas reales antes de la asesoría legal no (pregunta P9).
+Lee primero C:\OPS\.agents\ops\BOOTSTRAP.md, POLICY.md y catalog.json, y las instrucciones del proyecto (hereda C:\OPS\_VelOS\proyectos\CLAUDE.md; tarjetica no tiene CLAUDE.md propio). Ejecuta mem_context de Engram para el proyecto ops.
 
-### Inventario de límites de v1: cuáles libera Neon y cuáles no
+Después lee completo:
+- C:\OPS\_VelOS\proyectos\tarjetica\plan\PLAN-ola-2-propuesta.md (fuente única; gobierna v2)
+- C:\OPS\_VelOS\proyectos\tarjetica\plan\PROGRESS.md
+- C:\OPS\_VelOS\proyectos\tarjetica\plan\REVISION-v2-2026-09-16.md solo si necesitas evidencia concreta
+La copia C:\Users\OswyDesktop.0\.claude\plans\piped-stirring-horizon.md es histórica: no la copies sobre el plan vigente.
 
-Cobertura: `PRP-TD-001` §0, §2, §3, §11 y §13 leídos completos; `DECISIONES.md` barrido por
-prohibiciones, aplazamientos y descartes; `PRP-TD-002` §6.
+Sigue el «Kickoff autónomo» del plan. Estado git actual: main con plan/PLAN-ola-2-propuesta.md, plan/PROGRESS.md y plan/DECISIONES.md modificados y plan/REVISION-v2-2026-09-16.md sin trackear; consérvalos y regístralos en un commit local propio de docs en main ANTES de crear la rama v2 (Kickoff paso 2). Sin push. El worktree tarjetica-ola-1 (feat/mejora-ola-1, ya fusionada) no se borra sin mi OK.
 
-| Límite de v1 | Por qué se puso | ¿Lo libera Neon? | Pregunta |
-|---|---|---|---|
-| La foto no se ve al abrir el enlace | alargaba la URL y la dejaba irrevocable | **Sí** | P1 |
-| Sin miniatura al compartir; `next/og` prohibido | renderizar en servidor veía los datos (D1) | **Sí** | P2 |
-| Enlace irrevocable, no editable y largo | los datos viajaban en la URL | **Sí** | P3 |
-| La tarjeta vive en un solo navegador | sin cuentas | **Sí** | P4 |
-| Sin analítica de escaneos; no se pueden contar tarjetas | exigía servidor propio | **Sí** | P5 |
-| Una persona, una tarjeta; sin tarjetas de empresa | alcance mínimo | **Sí** | P6 |
-| Tarjeta de un tercero (stand de evento) | moría con el `localStorage` | cambia de riesgo | P7 |
-| Frase "No guardamos tus datos en ningún servidor" | era cierta con D1 | deja de ser cierta en v2 | P8 |
-| Apple y Google Wallet | fuera de alcance | **Sí** (firmar el pase exige servidor) | P10 |
-| Botones Agendar y Cuéntame fijos en el enlace | enlace no editable | **Sí, automático** con P3 | ninguna |
-| Vista previa genérica y "Compartir desde el receptor" | aplazadas en H1 | nunca necesitaron servidor | ninguna, al backlog |
-| Foto dentro del QR; dos QR; rMQR y PDF417 | física del QR: densidad y lectores | **No** | ninguna |
-| Firma de marca fuera del vCard | respeto a la agenda de un tercero | **No** | ninguna |
-| CSP `default-src 'self'`, sin analítica de terceros | seguridad | **No, se conserva** (§3.b) | ninguna |
-| Sin modo sin señal (PWA) | alcance | **No**; un servidor lo complica, no lo facilita | ninguna |
-| El enlace queda en el historial de quien lo abre | no tiene arreglo desde la página | **No**, pero revocar (P3) lo mitiga | ninguna |
-| Asesoría legal antes de datos de personas reales | Ley 1581 | **No** | P9 |
+G1 ya está decidido por mí (2026-09-16): opción A, Google más código de recuperación que guarda el dueño; conserva P1. Ya está en plan/DECISIONES.md; refléjalo en el PRP y en C1 y no lo vuelvas a preguntar. No reabras P1–P12.
 
-### Respuestas de la encuesta (2026-09-16)
+Ruteo: tú diriges en Opus.H y eres el único escritor de PROGRESS, DECISIONES y el PRP. Workers según OPS y el costo/riesgo de cada unidad: Sonnet para implementación acotada, Haiku para conteos y lentes cerrados, Opus.H (o Sol.H por Codex si el preflight lo habilita, sin pasar de 2 frontier concurrentes contando tú) para contratos, cripto y migraciones. Nunca Fable: ni director ni worker (excluido de seguridad/cripto por catálogo). Atacante adversarial en Sonnet con lente escrito sobre C0 y C1 antes de construir encima; verificador-qa Sonnet antes de integrar cada unidad con comportamiento. Los workers no cargan _JOS, secretos ni corpus privado, y no crean workers. Preflight de disponibilidad antes de cada despacho.
 
-| # | Tema | Decisión del dueño | Consecuencia que queda escrita |
-|---|---|---|---|
-| P1 | Foto al abrir el enlace | **Cifrada**; solo la ve quien tiene el enlace completo | el servidor nunca la tiene legible dentro de la tarjeta |
-| P2 | Miniatura al compartir | **La persona elige, con foto por defecto** | la miniatura es una **imagen pública aparte** de la foto cifrada; existe mientras la persona no la apague. Reabre la prohibición de `next/og` solo para generar esa imagen |
-| P3 | Enlace | **Corto `/c/<id>#<clave>` como principal, largo de respaldo** al lado | si la base se suspende, la persona conserva un enlace que abre |
-| P4 | Recuperar la tarjeta | **Cuenta con Google** | el correo queda en la base: es dato personal y entra a la revisión legal |
-| P5 | Métricas | **Contador de ACCIONES (Agendar, Cuéntame, WhatsApp, llamar, correo, guardar contacto) y aperturas, con tasa de clic y canal, visible SOLO para el administrador**, para decidir mejoras de diseño. **P5b:** la tasa se calcula sobre las aperturas donde cada botón estaba visible; **P5c:** no se leen conclusiones de un botón antes de **1.000 aperturas con ese botón visible** (umbral por botón, no total, porque un total de 2.000 puede dejar un botón poco usado con 500 datos); y el socio agrega al dueño como administrador en su despliegue. La persona dueña de la tarjeta no ve ningún número. Consultados dos expertos Sonnet con lentes distintos (marketing y psicología del consumidor; leads y ventas): los dos concluyeron que abrir es casi vanidad y que las acciones son la señal real; el de marketing advirtió que un número bajo desanima y vuelve transaccional el regalo, y por eso no se le muestra a la persona | se guarda **agregado por día, acción y canal, sin identificador de tarjeta ni del visitante**: no hay nada personal que proteger ni que borrar |
-| P6 | Tarjetas por cuenta | **Varias** | existe una lista o mosaico de "mis tarjetas" |
-| P7 | Tarjeta de otra persona | **Propuesta del dueño, con límites**: marcar "es de otra persona" pide el correo de Google del titular; la tarjeta espera cifrada, con el correo guardado como huella no legible, y **se borra sola a los 7 días** si nadie la reclama. El reclamo llega por **QR en el stand y por el botón Compartir que ya existe** | sin desarrollo de WhatsApp; el titular reclama desde su propio teléfono, nadie abre su Google en un equipo ajeno |
-| P8 | Promesa de privacidad | **v1 conserva su frase intacta; v2 lleva una frase propia**, escrita con la revisión legal | `mensajes.test.ts:77` sigue verde en `main` |
-| P9 | Revisión legal | **Antes de abrir v2 a personas reales**; se construye con datos de prueba. Se hace con un **equipo de agentes** (ver Ola 2.L) | no frena la exploración; bloquea que alguien distinto del dueño use v2 |
-| P10 | Apple y Google Wallet | **Al backlog** | fuera de v2 |
-| P11 | Monitoreo de cuota | **GitHub Actions** en el repo origen, cada 6 horas | se apaga a los 60 días sin actividad, que coincide con v2 en standby |
-| P12 | Dominio de Zelandia | **Fuera de nuestro alcance, solo anotado.** Lo decide el socio al subir su fork al Vercel de producción; su propuesta es `zelandia.io/microapps/personalcard`, un directorio para todas las microapps gratis que se regalen | se entrega como nota de traspaso lo hallado en §7 sobre `basePath`; no hay spike nuestro |
+Aislamiento: construye la app v2 en la rama v2 dentro de un worktree nuevo, nunca en el checkout de main (sirve producción local en el puerto 3988). Cada worker paralelo con su propio worktree y puerto; no compartas lockfile, esquema ni puertos. U0 y U4a viven en main como excepción de infraestructura. U0 limpia el árbol de trabajo; no reescribas historial ni hagas force-push.
 
-**Aprendizaje de proceso de esta encuesta:** el texto escrito en el chat antes de la encuesta no le llegó al
-dueño. La explicación de cada opción va dentro de la opción misma, con ventaja y desventaja.
+Seguridad: no leas ni escribas .env, .env.local ni ningún archivo de secretos (existe tarjetica/.env.local; ignóralo). No corras vercel env pull/ls, neon CLI ni ningún comando que lea o escriba variables de entorno o secretos de GitHub: eso es R1 y lo hago yo en mi editor/panel. Sin R1, las unidades de base de datos se prueban contra Postgres local o embebido, o quedan marcadas pendientes; nunca contra una cadena de conexión que aparezca en el entorno. No pidas secretos por chat. No relajes CSP, auth, cifrado ni criterios de aceptación para conseguir verde.
 
-## Contexto
+Autorizaciones: no publiques, ni hagas push, deploy, PR, fusión de v2 en main, gasto ni activación de pago. No lances L1 (investigación legal) sin mi OK explícito de G2 con su estimación registrada. Respeta modularidad por feature, contratos API versionados y documentados, y consumo por agentes (V0 entrega docs/api-v2 y cliente de aceptación sin UI).
 
-Tarjetica hoy no tiene servidor de datos. La tarjeta vive en `localStorage` y el enlace compartible lleva
-los datos comprimidos en el fragmento de la URL, que nunca llega al servidor. Esa decisión (D1) no es una
-limitación tolerada: es la mitigación central de privacidad del producto, y es la razón de que la frase
-"No guardamos tus datos en ningún servidor" sea literalmente cierta hoy en `README.md:6`, `package.json:5`,
-`messages/es-CO.json:4`, la portada, el editor y `/privacidad`.
+Agent-ready (decidido, sin unidad nueva): en C0 fija como contrato de UI la convención accesible que todo worker de UI cumple: HTML nativo (button, a, form, input con label asociado), aria-label en botones de solo ícono, landmarks (header, nav, main, footer) y data-testid estables; es lo que hace corto el árbol de accesibilidad que usan agent-browser y Playwright MCP. En V0 corre el escáner is-agentic con versión fijada y vetada (cooldown de 3 días, nunca @latest) contra el preview de v2 si G3 autorizó URL pública, o una auditoría axe local si no, y registra el puntaje en PROGRESS. Aplica solo a la superficie pública (landing, editor, docs/api-v2); la tarjeta cifrada del receptor sigue bloqueada a crawlers por P1. Detalle: regla era-agentica de OPS, sección "El agente es un usuario".
 
-La ola 1 está cerrada, integrada y en producción. El dueño pidió una ola 2 que rompe ese piso: cuentas por
-persona, foto y logo alojados y visibles al abrir el enlace, miniatura con foto al compartir, enlace corto
-cifrado `/c/<id>#<clave>` revocable y editable, eliminar cuenta, monitoreo de la cuota de Neon, degradación
-digna cuando la base esté suspendida, y la evaluación de servir la app bajo `zelandia.io/tarjetica`.
+Documentación SDD (decidido): en R2 promueve plan/PRP-TD-002-cuentas-y-foto-borrador.md a PRP vivo de v2: quita "borrador", escribe criterios de aceptación EARS por unidad y enlaza cada decisión a DECISIONES.md (P1–P12, G1 = A). Ese PRP, PROGRESS y DECISIONES los escribes solo tú, al integrar cada unidad, en el mismo commit; nunca un worker. Cada feature nueva deja un README corto de "cómo funciona y por qué" dentro de su carpeta. V0 actualiza README.md y _PROYECTO.md. Un agente futuro debe poder leer plan/ y entender qué se decidió, por qué, qué cambió y cómo funciona, sin abrir el chat.
 
-Este plan convierte el borrador `plan/PRP-TD-002-cuentas-y-foto-borrador.md` en un plan ejecutable **hasta
-el punto exacto donde tú tienes que cerrar gates**. No diseña autenticación, cifrado ni políticas de acceso
-en detalle, por instrucción tuya y porque el debate adversarial concluyó que hacerlo antes de los gates es
-trabajo que se bota. Lo que va después de los gates queda como esqueleto de olas con modelo, esfuerzo y
-criterios de aceptación en notación EARS.
+Alcance de esta sesión: corre hasta el primer bloqueo real (gate humano que frena todo lo restante, o segunda falla sobre el mismo bloqueo tras reducirlo), continuando unidades independientes mientras existan. Una unidad verificable por commit local. Cierra con PROGRESS actualizado (unidades hechas, comandos y resultados, commits, gates abiertos con opciones, cambios ajenos, siguiente acción) y mem_session_summary en Engram. Si se agota el contexto, deja ese estado autosuficiente; no replanifiques el alcance.
+```
 
----
+**Primera acción:** comprobar Git y preservar cambios locales. Al preparar este handoff había documentación sin commit: este plan, PROGRESS, DECISIONES y REVISION-v2-2026-09-16.md. Registrar ese paquete en un commit propio de docs antes de cambiar de rama; no descartarlo ni tratarlo como implementación completada. La ausencia inicial de `v2` es normal.
 
-# BLOQUE INFORMATIVO (no necesitas hacer nada con esto)
+**Pasos humanos al llegar a su dependencia:** crear/configurar Neon y OAuth (R1); escribir secretos directamente en editor/panel; autorizar costo legal (G2); autorizar publicación del monitor/previews (G3); pruebas físicas y gate final (F0). G1 ya está elegido. Preparar todo lo revisable primero y continuar trabajo independiente mientras se espera.
 
-## 1. Debate adversarial: una ronda, atacante Sonnet, lente escrito
+## Objetivo, decisiones cerradas y límites
 
-Corrí un atacante de solo lectura con lente escrito, sin darle el rationale a favor, sobre dos
-proposiciones separadas. Leyó completo `DECISIONES.md`, `PRP-TD-002`, `src/features/legal/contenido.ts` y
-`codec.ts`, más las secciones 4, 9, 11 y 12 de `PRP-TD-001`.
+Explorar v2 con enlaces cortos editables/revocables, cuentas, varias tarjetas, fotos cifradas, miniatura pública opcional, reclamo de terceros y métricas agregadas. `main` conserva la aplicación v1. Fusionar, dejar en standby o descartar se decide al final; no volver a consultar P1–P12 por cada unidad.
 
-**Veredictos**
-
-| Proposición | Veredicto del atacante |
+| Decisión | Contrato vigente |
 |---|---|
-| A: vale la pena reabrir D1 para construir la ola 2 **con este alcance completo** | **INDEFENDIBLE** tal como está |
-| B: capa opcional, el modo sin servidor sigue intacto y por defecto | **DEFENDIBLE CON CONDICIONES** |
+| P1 | Foto y logo cifrados en cliente. Clave de lectura en fragmento; el servidor no guarda una copia que pueda descifrar con sus propios secretos. Miniatura P2 es copia pública separada. |
+| P2 | Miniatura con foto seleccionada por defecto, apagable. Vista previa y aviso antes de PUBLICAR; seleccionar foto no publica por sí solo. `next/og` se permite solo para esa imagen en v2; JPEG sigue local. |
+| P3 | Principal `/c/<id>#<clave>` junto a respaldo `/t#<payload>`. Respaldo fijo sin foto/logo: no se actualiza ni revoca. Ofrecer regenerarlo tras editar. |
+| P4 | Google como cuenta. Identidad estable por `sub`, correo tratado como dato personal. Recuperación de claves en otro dispositivo se concreta en G1; OAuth solo no la resuelve. |
+| P5, P5b, P5c | Solo admin ve aperturas y acciones (Agendar, Cuéntame, WhatsApp, llamar, correo, guardar contacto), por día/acción/canal. Denominador por botón visible; aviso de insuficiencia hasta 1.000 aperturas de ESE botón. Eventos, no personas únicas/ventas; umbral no acredita causalidad ni potencia por sí solo. Agregados sin id de tarjeta/visitante. |
+| P6 | Varias tarjetas por cuenta; lista, edición y borrado independientes. |
+| P7 | Tarjeta de tercero pendiente cifrada, correo Google protegido como huella definida en C0, reclamo por QR/Compartir existente y caducidad a siete días con purga. Sin integración WhatsApp. Titular acepta en su dispositivo antes de publicación/miniatura. |
+| P8 | v1 conserva frase de privacidad; v2 texto propio consistente con cuentas, miniaturas y retención. |
+| P9 | Solo datos inventados hasta cierre legal y autorización de apertura a terceros. Agentes investigan y enfocan la revisión profesional; no la reemplazan. |
+| P10 | Apple/Google Wallet al backlog, fuera de v2. |
+| P11 | GitHub Actions en origen cada seis horas; debe residir en rama predeterminada. Su apagado tras 60 días sin actividad del repo exige protocolo y no acredita ausencia de usuarios. |
+| P12 | Dominio/fork del socio fuera de implementación. Entregar traspaso para propuesta `zelandia.io/microapps/personalcard`; administrador del despliegue productivo habilita al dueño para ver sus métricas. |
 
-La recomendación previa (capa opcional) **sobrevivió**. Lo que no sobrevivió es el alcance completo en un
-solo corte. El argumento más fuerte del atacante no es contra el servidor: es contra meter en la misma ola
-la capacidad de mayor riesgo legal y menor valor (la miniatura) junto con las de valor real.
+**Invariantes:** `codec.ts`, diccionario y lectura de formatos existentes congelados; `/t` sin eventos; QR vCard, JPEG y VCF locales; imágenes fuera del payload largo y QR vCard. Un QR local que contiene `/c` sigue dependiendo de DB. Caída DB y ausencia total de Internet son casos distintos; PWA fuera de alcance.
 
-**Las cinco objeciones de severidad alta, y qué hago con cada una**
+Conservar CSP restrictiva y no-referrer, servir recursos alojados por origen propio, sin analítica externa. Probar Google mediante redirección compatible antes de afirmar que cualquier SDK/widget sirve sin cambiar CSP.
 
-1. **Cifrado no es lo mismo que "no soy Responsable del tratamiento".** El contenido de la tarjeta queda
-   cifrado, sí. Pero el correo de la cuenta y la relación cuenta ↔ enlace viven en claro, y eso ya es dato
-   personal bajo el art. 3 de la Ley 1581. **Aceptada.** Pasa a la lista legal como pregunta 1, y baja las
-   cuentas a una ola posterior al gate legal.
-2. **Contradicción con `/privacidad`, que ya está publicado.** Cuatro afirmaciones concretas se vuelven
-   falsas: `contenido.ts:53` "No hay base de datos", `:96` "no existe ningún interruptor que podamos
-   apagar", `:184` "no existe una base de datos nuestra", y la mención de no estar en el universo obligado
-   a inscribirse en el RNBD. Y el repo invita explícitamente a auditar (`contenido.ts:37`). **Aceptada, y
-   es la más grave del lote**, porque no es un defecto técnico: se lee como engaño en el documento que
-   existe para dar confianza. Pasa a ser gate G-C.
-3. **Colisión entre cuentas y el caso "stand de evento".** `contenido.ts:143` bendice que alguien cree la
-   tarjeta de otra persona. Hoy ese dato muere con el `localStorage` del visitante. Con cuentas, queda
-   atado de forma durable a la cuenta de quien NO es el titular, y el titular no tiene login con el cual
-   pedir supresión. **Aceptada.** Pasa a gate G-D.
-4. **El operador del despliegue que se regala no es quien figura como Responsable.** `contenido.ts:32`
-   nombra a una persona natural como Responsable único, y la infraestructura del despliegue regalado la
-   opera el socio. Si un titular pide supresión, la cadena legal y la cadena operativa no coinciden.
-   **Aceptada.** Es la pregunta 2 de la lista legal y no la puedo resolver yo.
-5. **El monitoreo no es una mitigación, es una narración.** Un aviso al 80 % no restaura el servicio. Si la
-   cuota se agota, los enlaces `/c/` quedan muertos semanas. **Aceptada en parte:** el monitoreo sigue
-   valiendo (lo verifiqué: el plan gratis de Neon no trae alertas, ver §2), pero deja de ser la mitigación
-   principal. La mitigación principal pasa a ser la degradación digna construida y probada (§6), no
-   declarada.
+**Ramas/permisos:** excepciones de implementación a `main`: U0 y U4a (monitor/CI, sin cambiar runtime v1). Documentación de planificación también puede vivir allí. U4a se prepara localmente; push/activación requieren G3. No cambiar rama predeterminada a `v2`. App/migraciones/copy v2 solo a `v2`; Production sin conexión DB y Preview con conexión Neon `pruebas` limitada a esa rama.
 
-**La objeción que NO acepto, y por qué.** El atacante propone como tercera alternativa un "acortador propio
-sin persistencia de contenido, donde el servidor solo mapea `id → URL larga original` sin ver los datos
-descifrados". Eso es incoherente: para guardar la URL larga, el navegador tendría que enviarle al servidor
-el payload completo, que es exactamente el dato de la tarjeta. O el servidor ve los datos en claro (peor
-que lo propuesto), o el payload va cifrado, en cuyo caso esa alternativa **es** `/c/<id>#<clave>`. La
-descarto por colapsar en la propuesta o en algo estrictamente peor.
+## Gates concretos
 
-**Lo que el atacante dijo que está bien resuelto:** la arquitectura actual de solo fragmento. La foto nunca
-entra al payload por diseño de tipos (`Tarjeta` en `.strict()` más `FotoLocal` aparte), no por disciplina
-de quien edita. Ese patrón se conserva tal cual.
-
-## 2. Precios verificados hoy, 2026-09-15, en las páginas oficiales
-
-Todo lo de esta sección lo leí hoy en `neon.com/pricing`, `neon.com/docs/introduction/plans`,
-`vercel.com/pricing` y los docs de Vercel Blob y de cron jobs. Son citas, no recuerdos.
-
-**Neon**
-
-| | Free | Launch | Scale |
-|---|---|---|---|
-| Precio | 0 USD | Pago por uso, **sin mínimo mensual** | Pago por uso, sin mínimo mensual |
-| Cómputo | 100 CU-hours por proyecto/mes | 0,106 USD por CU-hora | 0,222 USD por CU-hora |
-| Almacenamiento | 0,5 GB por proyecto, **compartido entre ramas** | 0,35 USD por GB-mes | 0,35 USD por GB-mes |
-| Ramas | 10 por proyecto | 10, extras a 1,50 USD/rama-mes | 25, extras a 1,50 USD/rama-mes |
-| Historial | 6 horas (límite 1 GB) | hasta 7 días | hasta 30 días |
-| Egreso | no publicado en la fila Free | 500 GB por proyecto, luego 0,10 USD/GB | igual |
-| Scale to zero | a los 5 minutos | a los 5 minutos, se puede desactivar | configurable, desde 1 minuto |
-| Alertas de consumo | **ninguna** | correo al 80 % y 100 % de un umbral que tú fijas | igual |
-
-Tres hechos que cambian el diseño, no solo el presupuesto:
-
-- **Al agotar CU-hours:** *"your compute is suspended until the next billing period or until you upgrade"*.
-  La base se pausa hasta el mes siguiente. Ninguno de estos límites borra datos.
-- **Al pasar 0,5 GB:** fallan los inserts, los updates **y los deletes**. Es decir, con la base llena,
-  "eliminar cuenta" deja de funcionar, que es justo la obligación legal que no se puede incumplir.
-- **El plan gratis no trae alertas.** Las alertas al 80 % y 100 % son de Launch y Scale. Por eso el
-  monitoreo hay que construirlo: no es una función que Neon ya me dé y yo esté duplicando.
-
-**Cuántas visitas aguanta el plan gratis.** El cómputo más pequeño de Neon es 0,25 CU (1 GB de RAM) y el
-plan Free admite hasta 2 CU. Con 0,25 CU y suspensión a los 5 minutos, cada despertar cuesta unas
-0,021 CU-horas, así que 100 CU-horas dan del orden de **4.800 despertares al mes, unos 160 al día**. Con
-1 CU serían unos 40 al día. Un despertar no es una visita: si tres personas abren enlaces en el mismo
-minuto, es un solo despertar. **Esta cifra es un cálculo mío a partir de las cifras oficiales, no un dato
-publicado por Neon**, y la primera unidad de construcción la mide contra el consumo real.
-
-**Vercel**
-
-| | Hobby | Pro |
+| Gate | Condición de cierre | Trabajo independiente |
 |---|---|---|
-| Precio | 0 USD | 20 USD al mes por usuario |
-| Uso comercial | *"Our Hobby plan is for personal, non-commercial use"* | permitido |
-| Ancho de banda | 100 GB/mes | 1 TB/mes, luego 0,15 USD/GB |
-| Cron jobs | 100 por proyecto, **mínimo una vez al día**, precisión de ±59 minutos | 100 por proyecto, cada minuto |
-| Blob (almacenamiento de archivos) | 1 GB/mes, 10.000 operaciones simples, 2.000 avanzadas, 10 GB de transferencia | por uso |
-
-Dos cosas que hay que decir sin suavizar:
-
-- **El plan Hobby de Vercel es para uso personal y no comercial, en sus palabras.** El despliegue que se
-  regala va a operar bajo la marca de Zelandia. Si eso cuenta como comercial, ese despliegue necesita Pro,
-  que son 20 USD al mes. No es una decisión técnica y no la tomo yo: va a la lista legal y comercial.
-- **Vercel Blob en Hobby, al pasarse del límite:** *"you will not be able to access Vercel Blob if limits
-  are exceeded... you will have to wait until 30 days have passed"*. Si las fotos alojadas viven ahí, es
-  una segunda cuota que también hay que monitorear, no solo la de Neon.
-
-**Costo recurrente, escenarios**
-
-| Escenario | Neon | Vercel | Total al mes |
-|---|---|---|---|
-| Uso bajo, todo en capa gratis, despliegue tratado como personal | 0 | 0 | **0 USD** |
-| Uso bajo, despliegue regalado en Pro por ser comercial | 0 | 20 | **20 USD** |
-| Cuota de cómputo agotada, se pasa a Launch, uso moderado (unas 200 CU-horas y 1 GB) | ~21 + ~0,35 | 20 | **~41 USD** |
-| Base despierta todo el mes por un defecto (730 CU-horas en Launch) | ~77 | 20 | **~97 USD** |
-
-El último renglón es el que importa: **en un plan de pago no hay techo automático**. Un bucle de conexiones
-mal hecho no pausa la base, te la cobra. Si se pasa a Launch, se fija un umbral de alerta el mismo día.
-
-## 3. Qué decisiones reabre esta ola
-
-| Qué se reabre | Estado hoy | Qué pasa con la ola 2 |
-|---|---|---|
-| **D1**, los datos viven solo en el navegador | mitigación central del producto | deja de ser universal. Sobrevive como el modo por defecto si se elige capa opcional |
-| **D5**, el enlace es opcional, apagado por defecto y lleva los datos adentro | vigente | se invierte para `/c/`: los datos ya no viajan en la URL, existe un registro que la resuelve. Cambia lo que se promete (revocable, editable) y lo que se advierte |
-| **G2**, "No guardamos tus datos en ningún servidor" | frase exacta, bloqueada, en 6 sitios del repo | falsa para el modo con cuenta. No se puede reformular a la ligera: `src/i18n/mensajes.test.ts:77` la verifica literal, y es a la vez marketing y afirmación jurídica |
-| **La meta original** ("sin cuenta y sin servidor, para reemplazar el papel") | escrita en `PROGRESS.md` con la nota de que nunca se reescribe | se conserva intacta si la cuenta es opcional. Si la reemplaza, hay que escribirlo como meta nueva, no editar la vieja |
-| **La prohibición de `next/og`** | vigente | solo la reabre la miniatura con foto. Si la miniatura sale del alcance, la prohibición sigue en pie sin tocarla |
-
-## 3.b. Dos hallazgos del mapa del código que cambian el diseño
-
-**La CSP no hay que relajarla, y eso desarma la objeción 7 del atacante.** La política vive en
-`src/shared/seguridad/headers.ts:55-78` y la emite `src/proxy.ts:13-21` con un nonce por petición. Sus
-directivas relevantes son `img-src 'self' data: blob:` y `connect-src 'self'`. La conexión a Postgres sale
-del servidor, no del navegador, así que `connect-src` ni se entera. El único riesgo real era servir las
-fotos alojadas desde un dominio ajeno, que obligaría a abrir `img-src`. **Se evita sirviendo las fotos por
-nuestro propio origen**, con un route handler que las entrega. Así la CSP queda intacta, con
-`default-src 'self'` sin excepciones, y el script `scripts/verificar-headers.mjs` que ya la verifica sigue
-siendo el candado, sin partir la política en dos. Esto convierte la objeción 7 en un requisito de diseño de
-una línea en vez de un problema abierto.
-
-**Un defecto preexistente que menciono y no arreglo de paso.** `borrarTodo()` en
-`src/features/tarjeta/almacenamiento/local.ts:216` barre `CLAVES_CONOCIDAS`, pero la clave
-`'tarjetica:ping:card_created'` que escribe `src/features/metricas/ping-de-tarjeta-creada.tsx:25` no está en
-esa lista, así que "Borrar mis datos de este dispositivo" la deja viva. No arrastra datos personales (es una
-bandera de una sola vez), pero contradice la promesa de `local.ts:22-23` de que el borrado no deja rastro.
-Es de la ola 1, no de esta, y arreglarlo aquí sería un cambio fuera del pedido: queda nombrado para que tú
-decidas si se atiende aparte.
-
-## 4. Un hallazgo que hay que corregir, independiente de todo lo demás
-
-`plan/DECISIONES.md:616` nombra a un tercero por su nombre de pila, en un repo **público**, y ya está
-empujado. Tu propio límite para esta sesión lo prohíbe. Lo corrijo reescribiendo esa línea hacia adelante
-(queda "el despliegue que se regala, operado por el socio"), con una advertencia honesta: **el historial de
-git ya lo contiene y reescribir el historial de un repo público es peor que el problema**. Lo que se gana es
-que el archivo vigente deje de repetirlo. Va como unidad 0, antes que cualquier otra cosa, y no depende de
-ningún gate.
-
-## 5. Monitoreo de la cuota: las tres vías comparadas
-
-| | Vercel Cron | GitHub Actions | Consultar la API de Neon a mano |
-|---|---|---|---|
-| Costo | 0 en Hobby | 0, *"free... for public repositories"* | 0 |
-| Frecuencia | **una vez al día** en Hobby, ±59 min; cada minuto en Pro | mínimo cada 5 minutos | cuando alguien se acuerde |
-| Canal de aviso | ninguno propio: hay que sumar un proveedor de correo | **el que ya existe**: un workflow que falla le manda correo al dueño del repo | ninguno |
-| Dónde vive el secreto | variables de entorno del despliegue | secretos del repo, que **no** se heredan a los forks | máquina del dueño |
-| De qué depende | de que ese despliegue exista | de que el repo tenga actividad | de la memoria de una persona |
-| Falla conocida | precisión diaria pobre; el mismo código corre en los dos despliegues, así que hay que apagarlo por variable de entorno en uno | *"In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days"* | descartada, no es un mecanismo |
-
-**Recomendada: GitHub Actions en el repo origen**, cada 6 horas, contra
-`GET /consumption_history/v2/projects` (campo `compute_unit_seconds`) para el consumo y
-`GET /projects/{id}/endpoints` (campo `current_state`, valores `init` / `active` / `idle`) para saber si la
-base está suspendida. Gana por una sola razón, y es la que el atacante no pudo tumbar: **es la única de las
-tres que trae el canal de notificación incluido y gratis**. Un workflow que sale con código distinto de cero
-cuando se cruza el 80 % le llega al correo del dueño sin montar un proveedor de correo, sin una segunda
-cuenta y sin tocar ninguno de los dos despliegues.
-
-Lo que hay que aceptar de esa elección, dicho antes de elegirla: los 60 días de inactividad la apagan sola,
-y los logs de un repo público son públicos, así que el workflow imprime el veredicto ("umbral superado"),
-nunca las cifras. La vía de escape es `workflow_dispatch` para correrlo a mano y una línea en el PROGRESS.
-Esto va como opción dentro del gate G-E, no lo decido yo.
-
-## 6. Degradación digna: qué significa exactamente
-
-Este es el punto donde el atacante tiene toda la razón y el borrador estaba débil. La degradación no puede
-ser un párrafo, tiene que ser código probado. Lo que sostiene el producto cuando la base está suspendida:
-
-1. **El enlace largo `/t#<payload>` no toca la base.** Se sirve estático desde Vercel y se arma en el
-   navegador. Sigue funcionando exactamente igual, y los enlaces ya repartidos no se enteran de nada.
-2. **El QR, el JPEG y el `.vcf` se generan en el cliente.** Tampoco tocan la base.
-3. **El editor arranca de `localStorage`, no de la base.** La base es un extra, nunca el arranque. Esta es
-   la invariante dura de la ola: si el editor deja de abrir porque Postgres no responde, la ola está mal
-   construida y se devuelve.
-4. **Al crear un enlace corto, se entrega también el largo**, en el mismo momento y sin pedirlo. Es el
-   respaldo que le queda a la persona si la base muere, y convierte el peor caso de "mi enlace murió" en
-   "tengo el otro enlace guardado".
-5. **`/c/<id>` con la base caída muestra una página que explica qué pasó y qué hacer**, no un error 500 ni
-   una pantalla en blanco.
-
-## 7. Servir la app bajo `zelandia.io/tarjetica`
-
-Lo miré contra `next.config.ts`, que hoy no tiene `basePath` ni `assetPrefix`. Lo que encontré:
-
-- `basePath` en Next.js es **de compilación y global**. Un mismo build no puede servirse a la vez en la raíz
-  de `tarjetica-app.vercel.app` y bajo `/tarjetica` de otro dominio.
-- Un rewrite desde `zelandia.io` hacia el despliegue actual **no alcanza solo**: el HTML llegaría con rutas
-  absolutas (`/editor`, `/_next/...`) que se romperían bajo el subdirectorio.
-- La forma que sí funciona: `basePath` leído de una variable de entorno, y **dos despliegues del mismo
-  repo**. Uno sin la variable, que mantiene vivo `tarjetica-app.vercel.app` y todos los enlaces `/t#` ya
-  repartidos. Otro con `basePath: '/tarjetica'`, al que `zelandia.io` le hace rewrite. Es el mismo patrón
-  de "dos despliegues del mismo código" que ya decidiste para la base.
-- **Lo que se rompe si se hace sin cuidado, ya localizado:** `construirEnlace(tarjeta, window.location.origin)`
-  en `src/features/tarjeta/enlace/generar-enlace.tsx:60` concatena `origen + '/t'`, sin el subdirectorio, así
-  que bajo `basePath` generaría enlaces rotos. `src/features/tarjeta/vista/firma.tsx:19` tiene el dominio
-  `tarjetica-app.vercel.app` escrito a mano y lo **estampa dentro del JPEG exportado**, o sea que un cambio
-  de dominio queda impreso en las tarjetas viejas. `src/app/robots.ts:14` y `src/proxy.ts:23` derivan rutas
-  sin prefijo, y `scripts/verificar-headers.mjs:66,137,152` arma URLs contra la raíz. Son seis puntos
-  concretos, no una incógnita.
-- **Tensión que hay que ver antes de decidir:** el enlace corto quiere el dominio más corto posible, y
-  `zelandia.io/tarjetica/c/<id>#<clave>` es bastante más largo que `tarjetica-app.vercel.app/c/<id>#<clave>`
-  y muchísimo más largo que un dominio propio corto. La decisión de SEO y la decisión del enlace corto
-  empujan en direcciones opuestas. Por eso propongo que esto sea un spike que produce números y una
-  recomendación, no una migración dentro de la misma ola.
-- Si se hace, hay que cerrar el canónico: la copia en `vercel.app` apunta con `canonical` a la de
-  `zelandia.io`, o Google ve contenido duplicado y el beneficio de autoridad que buscas se diluye.
-
-## 8. Preguntas para la asesoría legal (las resuelve el dueño fuera de aquí)
-
-Esta lista sale del borrador §3, corregida con los hallazgos del atacante y con lo que `/privacidad` ya
-promete en producción. **Sin respuesta a las cinco primeras no se escribe la primera migración.**
-
-1. **La pregunta central.** Una base que guarda un correo de cuenta y un identificador ligados a un blob
-   cifrado que el operador no puede descifrar, ¿constituye tratamiento de datos personales del titular de
-   la tarjeta bajo la Ley 1581? El cifrado protege el contenido; el correo y la existencia de la cuenta
-   están en claro y son "información que puede asociarse a una persona determinable" (art. 3).
-2. **Quién es el Responsable ahora.** `src/features/legal/contenido.ts:32` nombra hoy a una persona
-   natural. El contexto operativo pone a Zelandia como responsable y al socio operando la infraestructura
-   del despliegue que se regala. ¿Se necesita un acuerdo escrito de Encargado del tratamiento entre el
-   Responsable y quien tiene las llaves de la base? ¿Qué pasa con las solicitudes de supresión si quien
-   figura como Responsable no controla la infraestructura?
-3. **RNBD.** `contenido.ts` afirma hoy no estar en el universo obligado a inscribirse, apoyándose en que no
-   hay base de datos. Con base de datos y con una persona jurídica como Responsable, ¿nace la obligación de
-   registro ante la SIC? ¿Con qué umbrales y plazos?
-4. **Dos promesas en el mismo dominio.** Si conviven el modo sin servidor y el modo con cuenta, ¿basta un
-   solo documento de política que distinga los dos, o hace falta un documento por modo, cada uno con su
-   fecha de vigencia? El atacante sostiene que un párrafo añadido al documento único se lee como engaño.
-5. **Transferencia internacional.** Neon y Vercel alojan fuera de Colombia. Hoy `/privacidad` cubre solo el
-   registro técnico de IP del hosting bajo el art. 26 literales b y f del Decreto 1377. Una base con datos
-   de contacto es otra cosa. ¿Qué exige la ley: cláusulas contractuales, declaración de países, algo más?
-6. **Tarjetas de terceros bajo una cuenta.** `contenido.ts:143` bendice el caso del stand de evento. Con
-   cuentas, el dato del tercero queda atado de forma durable a la cuenta de quien no es el titular, y el
-   titular no tiene login para pedir supresión. ¿Hay que prohibirlo, forzar ese flujo al modo sin servidor,
-   o basta con un canal de supresión por correo?
-7. **La miniatura.** Para que WhatsApp o LinkedIn muestren una vista previa con foto, un servidor tiene que
-   servir esa imagen legible por cualquiera que tenga la URL, porque los rastreadores no ejecutan
-   JavaScript ni ven el fragmento. ¿Eso cambia la calificación del tratamiento? ¿Qué consentimiento hace
-   falta y cómo se retira?
-8. **Plazos que ya están comprometidos.** `contenido.ts:187` promete 10 días hábiles para consultas y 15
-   para reclamos. Hoy es trivial cumplirlos porque no hay nada que borrar del lado del operador. Con
-   cuentas se vuelve una obligación operativa recurrente. ¿Se sostiene el plazo? ¿Quién responde?
-9. **Menores y datos sensibles** en el campo libre de descripción (art. 5). Hoy hay un aviso pegado al
-   campo. Con servidor, ¿se advierte más, se filtra, o se prohíbe?
-10. **Qué se registra de quien abre un enlace.** Hoy es un ping anónimo sin cuerpo. Mantener ese "nada"
-    con servidor es una decisión que conviene dejar escrita antes de que aparezca la tentación de medir.
-
----
-
-# BLOQUE DE DECISIONES: SUPERADO por la encuesta del 2026-09-16
-
-Los gates G-A a G-F de la versión del 2026-09-15 quedaron reemplazados por la dirección nueva (rama `v2`) y
-por las respuestas P1 a P12, en la tabla del inicio. G-A (capa opcional o reemplazo) no desaparece: se
-decide en el gate final, al momento de fusionar o no `v2`. El texto completo de los gates viejos queda en el
-historial de git de `plan/PLAN-ola-2-propuesta.md` (commit `f0479ee`).
-
-**Decisiones abiertas: ninguna.** La siguiente es el gate final, al terminar v2.
-
----
-
-# ESQUELETO DE OLAS DE v2 (rama `v2`)
-
-Modelo y esfuerzo por unidad. Criterios de aceptación en notación EARS. Una unidad, un commit, verificación
-antes de integrar. Todo va en la rama `v2`, **salvo U0, que corrige `main`**. Se construye con datos de prueba;
-nadie distinto del dueño usa v2 hasta cerrar la Ola 2.L (P9).
-
-**Orden y dependencias:** 2.0 en cualquier momento. 2.L arranca en paralelo desde el día 1. 2.R → 2.A → 2.B →
-2.C → (2.D, 2.E y 2.M sin orden entre ellas) → U10 (necesita la salida de 2.L) → gate final.
-
-**Pasos que hace el dueño con su propio editor, nunca por el chat** (regla de secretos): crear el proyecto
-Neon y su rama `pruebas`; pegar la cadena de conexión en Vercel; crear el cliente OAuth de Google y pegar su
-secreto en Vercel; guardar la llave de la API de Neon como secreto del repo en GitHub. El agente solo
-verifica **que existen**, por nombre, nunca por valor.
-
-**Dónde vive el código nuevo.** Feature nueva y autocontenida en `src/features/enlace-corto/`, con su
-cripto, su cliente de base, su API y sus tipos adentro. `src/app/c/[id]/page.tsx` y los route handlers bajo
-`src/app/api/` son cáscaras delgadas que re-exportan, igual que ya lo son `src/app/t/page.tsx:18` y
-`src/app/editor/page.tsx:17`. Lo que sí se toca de lo existente: `src/features/tarjeta/enlace/generar-enlace.tsx`
-(para ofrecer el enlace corto junto al largo) y `src/shared/seguridad/headers.ts` solo si hiciera falta, que
-según §3.b no hace falta. **`codec.ts` no se toca**: el diccionario está congelado y el enlace largo no
-cambia.
-
-## Ola 2.0 · Higiene en `main` (v1), no depende de nada
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U0 | Quitar el nombre del tercero de `plan/DECISIONES.md:616`, reescribiendo hacia adelante, y dejar nota de que el historial ya lo contiene | `Sonnet.L` | EL repositorio DEBE no contener nombres de terceros en ningún archivo vigente, verificado con una búsqueda que corre en CI |
-
-## Ola 2.R · Montaje de la rama y del entorno
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| R1 | 🙋 Dueño: proyecto Neon en la organización de Zelandia con rama `pruebas`; cadena de conexión en Vercel, **entorno Preview limitado a la rama `v2`** | humano | ninguno del agente |
-| R2 | Crear la rama `v2` desde `main` y comprobar el aislamiento | `Sonnet.L` | EL entorno Production DEBE no tener la variable de conexión, verificado listando nombres de variables, nunca valores. MIENTRAS `main` no la tenga, v1 DEBE pasar la suite completa sin cambios |
-| R3 | Comprobar que la vista previa de `v2` no está abierta al público (protección de despliegues de Vercel) | `Sonnet.L` | SI la vista previa responde sin autenticación, ENTONCES el equipo DEBE activar la protección antes de cargar cualquier dato |
-
-## Ola 2.A · Cimientos, sin un solo dato personal en la base
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U1 | Medir el consumo real: crear el proyecto Neon con las dos ramas, dejar el cómputo en 0,25 CU, y medir cuánto cuesta un despertar de verdad contra la cifra calculada en §2 | `Sonnet.M` | EL equipo DEBE registrar en PROGRESS el consumo medido de un despertar y contrastarlo con la estimación de 0,021 CU-horas |
-| U2 | Esquema y migraciones versionadas que viajan con el código desde el repo origen. Tabla de enlaces cifrados: identificador, blob, vector de inicialización, fecha de creación, fecha de último acceso. Sin correo, sin cuenta | `Opus.H` | EL esquema DEBE poder aplicarse desde cero sobre una rama nueva con un solo comando, y la rama `pruebas` DEBE quedar idéntica a `main` tras aplicarlo |
-| U3 | Cliente de base con tiempo de espera corto y apagado por variable de entorno, más la invariante de arranque | `Opus.H` | SI la variable de conexión no existe o la base no responde en el tiempo de espera, ENTONCES la app DEBE arrancar igual y el editor DEBE abrir desde `localStorage` sin error visible |
-| U4 | Monitoreo de cuota con GitHub Actions en el repo origen, cada 6 horas (P11), con `workflow_dispatch` para correrlo a mano | `Sonnet.M` | CUANDO el consumo mensual cruce el 80 % o el 100 % de las 100 CU-horas, EL workflow DEBE fallar para que GitHub avise al dueño por correo. CUANDO el almacenamiento cruce el 80 % de 0,5 GB, EL workflow DEBE avisar, porque con la base llena fallan los borrados. SI la base no responde o queda suspendida por cuota, ENTONCES EL workflow DEBE avisar. EL workflow DEBE no imprimir cifras en el log, que es público |
-| U5 | Servir las fotos alojadas por nuestro propio origen para no tocar la CSP (§3.b) | `Opus.H` | LA CSP de `src/shared/seguridad/headers.ts` DEBE conservar `default-src 'self'` e `img-src 'self' data: blob:` sin agregar ningún origen remoto, verificado por `scripts/verificar-headers.mjs`, que ya falla si aparece uno |
-
-## Ola 2.B · Enlace corto cifrado `/c/<id>#<clave>`
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U6 | Cifrado en el cliente con WebCrypto. La clave se genera en el navegador, va en el fragmento y nunca se envía | `Opus.H` | EL payload que sale del navegador hacia el servidor DEBE ser indescifrable sin la clave del fragmento, probado con un test que intenta leerlo con lo que el servidor guarda. EL servidor DEBE no recibir la clave en ninguna petición, probado con un test que inspecciona cuerpo, query y cabeceras |
-| U7 | API de crear, leer, revocar y editar | `Opus.H` | CUANDO alguien revoque un enlace, EL servidor DEBE dejar de resolver ese identificador de forma permanente. CUANDO alguien edite su tarjeta, EL enlace repartido DEBE mostrar la versión nueva sin cambiar de dirección |
-| U8 | Receptor `/c/<id>` y degradación digna | `Sonnet.M` | SI la base está suspendida o no responde, ENTONCES `/c/<id>` DEBE mostrar una explicación de qué pasó y qué hacer, nunca un error sin texto. MIENTRAS la base esté caída, `/t#<payload>`, el QR, el JPEG y el `.vcf` DEBEN seguir funcionando, probado con un e2e que corre con la base apagada |
-| U9 | Al crear un enlace corto se entrega también el largo, en el mismo momento | `Sonnet.M` | CUANDO se genere un enlace corto, LA interfaz DEBE mostrar además el enlace largo equivalente y explicar que es el respaldo si el corto deja de resolver |
-## Ola 2.C · Cuentas con Google y varias tarjetas (P4, P6)
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U11 | 🙋 Dueño crea el cliente OAuth de Google. 🤖 Inicio de sesión con Google. El diseño detallado lo hace Opus al abrir la unidad | `Opus.H` | CUANDO una persona inicie sesión con Google en otro dispositivo, LA app DEBE traerle todas sus tarjetas. SI la base no responde, ENTONCES el editor DEBE seguir funcionando con `localStorage` (invariante de U3) |
-| U12 | Lista o mosaico de "mis tarjetas": crear, editar y borrar cada una | `Sonnet.M` | DONDE una cuenta tenga varias tarjetas, LA vista DEBE listarlas todas y permitir crear, editar y borrar cada una por separado |
-| U13 | Subir a la cuenta la tarjeta que ya vivía en el navegador | `Opus.M` | CUANDO alguien inicie sesión por primera vez con una tarjeta en `localStorage`, LA app DEBE ofrecer subirla y nunca subirla sola. SI esa tarjeta está marcada "es de otra persona", ENTONCES DEBE seguir el camino de reclamo de U17, no subirse como propia |
-| U14 | Eliminar cuenta | `Opus.H` | CUANDO alguien elimine su cuenta, EL servidor DEBE borrar sus tarjetas, fotos, miniaturas, enlaces y reclamos pendientes, y los enlaces repartidos DEBEN dejar de resolver. Las métricas no se tocan porque no llevan identificador de tarjeta (P5). EL aviso previo DEBE decir que las copias en caché de WhatsApp o LinkedIn no se pueden borrar desde aquí |
-
-## Ola 2.D · Foto cifrada y miniatura al compartir (P1, P2)
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U15 | Foto y logo cifrados, servidos por nuestro propio origen (§3.b) | `Opus.H` | EL servidor DEBE guardar la foto y el logo solo cifrados. CUANDO alguien abra `/c/<id>#<clave>`, SU navegador DEBE descifrarlos y mostrarlos |
-| U16 | Miniatura como **imagen pública aparte**, encendida por defecto y apagable. Reabre `next/og` **solo en la rama `v2` y solo para esta imagen**, con entrada nueva en `DECISIONES.md`; la exportación a JPEG sigue en el cliente | `Opus.H` | DONDE la persona tenga la miniatura encendida, LA vista previa en WhatsApp y LinkedIn DEBE mostrar su nombre y foto. ANTES de compartir, EL editor DEBE avisar que esa imagen es pública. CUANDO la persona la apague o elimine su cuenta, EL servidor DEBE borrar la imagen |
-
-Trampa conocida de U16: los rastreadores de WhatsApp y LinkedIn no inician sesión, así que con la protección de
-R3 encendida la miniatura no se puede probar. Se prueba abriendo la protección un rato y **solo con datos
-inventados**.
-
-## Ola 2.E · Reclamo de la tarjeta de otra persona (P7)
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U17 | Tarjeta creada para otra persona que espera su reclamo. La clave de cifrado viaja en el fragmento del enlace de reclamo, igual que en `/c/` | `Opus.H` | CUANDO se marque "es de otra persona" y se escriba el correo de Google del titular, EL servidor DEBE guardar la tarjeta cifrada y el correo solo como huella no legible. CUANDO el titular inicie sesión con ese correo desde su propio teléfono, LA tarjeta DEBE pasar a su cuenta. SI pasan 7 días sin reclamo, ENTONCES EL servidor DEBE borrarla por completo. EL enlace de reclamo DEBE poder mostrarse como QR y enviarse con el botón Compartir que ya existe, sin integración de WhatsApp |
-
-## Ola 2.M · Métricas para el administrador (P5)
-
-**Choque con un candado vigente, dicho antes de construir:** `src/features/metricas/ping.ts:41` tiene
-`RUTAS_PROHIBIDAS = ['/tarjeta', '/t']`, y `DECISIONES.md` (2026-09-07) fija que la métrica nunca corre en la
-ruta de la tarjeta. Las acciones ocurren justo ahí, en el receptor. En la rama `v2` ese candado se reabre
-**solo para `/c/`** y con las mismas garantías del ping actual (propio origen, sin cuerpo, sin identificador),
-con entrada nueva en `DECISIONES.md`. `/t` sigue prohibida.
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| U18 | Contadores agregados de aperturas y acciones, reusando el patrón de `src/features/metricas/ping.ts` y `src/app/api/e/[evento]/route.ts` (lista cerrada de eventos, cuerpo vacío obligatorio). **Con denominador (P5b):** al abrir, se cuenta una apertura por cada botón que la tarjeta tiene visible | `Opus.M` | CUANDO alguien toque un botón de acción en `/c/<id>`, EL servidor DEBE sumar uno al contador de ese día, acción y canal, sin guardar identificador de tarjeta, de visitante, IP ni dispositivo. CUANDO se abra una tarjeta, EL servidor DEBE sumar una "apertura con el botón visible" por cada acción que esa tarjeta muestra. `/t` DEBE seguir sin emitir ningún evento, verificado por el test que ya existe en `ping.test.ts` |
-| U19 | Vista de administración: tasa de clic por acción calculada sobre las aperturas donde ese botón estaba visible, y mezcla de canales. 🙋 El dueño declara los correos de administrador en una variable de entorno | `Sonnet.M` | SI quien entra no está en la lista de administradores, ENTONCES la vista DEBE responder como si no existiera. MIENTRAS un botón tenga menos de **1.000 aperturas con ese botón visible**, LA vista DEBE mostrar su tasa marcada como "sin datos suficientes para decidir" (umbral POR BOTÓN, fijado por el dueño en P5c; margen sobre las ~430 que pide detectar un cambio grande, cálculo al 95 % de confianza y 80 % de potencia). LA persona dueña de una tarjeta DEBE no ver ningún contador en ninguna pantalla |
-
-## Ola 2.L · Revisión legal con equipo de agentes (P9), en paralelo desde el día 1
-
-Composición pedida por el dueño: **orquestador `Opus.XH`**; **4 `Sonnet.M`** que investigan y debaten, cada uno
-con un lente escrito distinto (Ley 1581, Decreto 1377 y criterios de la SIC; normativa internacional que
-aplique donde se regale, como RGPD y LGPD; consumidor y responsabilidad civil; un atacante que busca huecos
-en lo que promete v2); **2 `Haiku`** auditores con lente cerrado y contable, como pide la regla de doble
-verificación: revisar cita por cita que el artículo exista y diga lo que se afirma, y descartar los falsos
-positivos.
-
-- **Entrada:** las 10 preguntas de §8, `src/features/legal/contenido.ts` y las respuestas P1 a P12. Ningún
-  dato personal.
-- **Salida:** respuesta a cada pregunta con su fuente, borrador de la frase propia de v2 (P8) y de su
-  política, y la lista corta de lo que sí necesita firma de un abogado.
-- **Límite, dicho de frente:** este equipo reduce y enfoca el trabajo del abogado; no lo reemplaza.
-- **Costo estimado:** del orden de 1 a 1,6 millones de tokens. Es una estimación mía, se anuncia otra vez al
-  despachar. Mecanismo: Workflow, porque el dueño pidió el equipo de agentes con sus palabras; 7 agentes,
-  dentro de la guía de menos de 10.
-
-| U | Qué | Modelo.Esfuerzo | Criterio de aceptación (EARS) |
-|---|---|---|---|
-| L1 | Correr el equipo legal | `Opus.XH` + 4 `Sonnet.M` + 2 `Haiku` | CADA respuesta DEBE citar su fuente, y CADA cita DEBE estar verificada por un auditor Haiku. SI la revisión no está cerrada, ENTONCES nadie distinto del dueño DEBE usar v2 |
-| U10 | Frase propia de v2 y su política, con el texto que salga de L1 | `Opus.H` | EL producto en `v2` DEBE no afirmar en ninguna superficie que no guarda datos en un servidor. `main` DEBE conservar su frase intacta y `mensajes.test.ts:77` en verde |
-
-## Gate final · ¿Se fusiona v2?
-
-Con 2.A a 2.M terminadas y 2.L cerrada, el dueño decide entre fusionar `v2` en `main`, dejarla en standby o
-descartarla. Ahí mismo se decide lo que era G-A: si v2 es una capa opcional sobre v1 o la reemplaza.
-
-## Nota de traspaso para el despliegue del socio (P12, no es trabajo nuestro)
-
-El socio decide el dominio al subir su fork al Vercel de producción; su propuesta es
-`zelandia.io/microapps/personalcard`, un directorio para todas las microapps gratis. Lo que le sirve saber,
-ya medido en §7: `basePath` es de compilación, así que hace falta un despliegue propio con esa variable;
-`generar-enlace.tsx:60` arma el enlace sin el subdirectorio; `firma.tsx:19` estampa el dominio actual dentro
-del JPEG; y `robots.ts`, `proxy.ts` y el script de cabeceras derivan rutas desde la raíz.
-
-**Segundo punto para el socio (P5b):** las métricas que sirven para decidir mejoras de diseño se acumulan en
-la base de producción de su despliegue, no en la rama `pruebas`, que solo tiene datos inventados. Para que el
-dueño las vea, el socio lo agrega a la variable de administradores de su despliegue.
-
----
-
-# Verificación
-
-Piso que no se negocia. La línea base se vuelve a medir en el primer commit de la ola, con los comandos de
-`package.json` (`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm verify:headers`, `pnpm test:e2e`), y ese
-número medido es el piso, no el que recuerde el PROGRESS.
-
-1. `pnpm build` **antes** de los e2e, siempre: `playwright.config.ts:3-9` levanta `next start` contra el
-   build, así que sin build nuevo la suite mide `.next` viejo. Ya costó 6 falsos rojos una vez.
-2. La suite completa corre con la variable de conexión **ausente** y todo pasa. Es la prueba mecánica de
-   que el modo sin servidor sigue intacto.
-3. Un e2e nuevo que corre con la base apagada y verifica que `/t#`, el QR, el JPEG y el `.vcf` funcionan.
-4. `e2e/enlace-y-fuga.spec.ts` se extiende con el caso nuevo: el servidor nunca recibe la clave del
-   fragmento, verificado inspeccionando cuerpo, query y cabeceras de cada petición. Ese spec ya tiene el
-   patrón montado (cuenta peticiones a dominios ajenos y verifica que el HTML del servidor no trae datos de
-   la tarjeta), así que el caso nuevo se cuelga de lo que existe, no se inventa un andamiaje aparte. Se
-   reusa también `e2e/fuga.helpers.ts:24` para no pescar falsos positivos del catálogo i18n.
-5. Verificación por dos lentes ortogonales por unidad, como en la ola 1: `verificador-qa` en Sonnet, y un
-   segundo pase en Haiku con lente cerrado sobre lo contable (conteo de cabeceras, existencia de la clave
-   en las peticiones).
-6. Nada se despliega a producción sin que el dueño lo autorice, igual que en las olas anteriores.
+| G1 | Dueño elige recuperación; C1 documenta y prueba compatibilidad con P1/P4 antes de U2. | U0, R2, C0, monitor y legal autorizado. |
+| G2 | OK al costo del bloque legal y cierre profesional antes de terceros. Estimado antiguo 1–1,6 millones de tokens no es medición ni autorización. Proponer lotes por entregable. | Construcción sintética. |
+| G3 | Config externa/secretos, push/preview, activación y alertas, pruebas físicas, apertura/fusión. Preparar acción concreta; respetar autorización ya otorgada sin repetir preguntas. | Código/pruebas locales independientes; no declarar un mock como prueba remota. |
+| G4 | Dos intentos fallidos, supuesto roto o decisión nueva: clasificar, evidenciar y replantear. | Unidades sin esa dependencia. |
+
+Pregunta G1: «Google identifica tu cuenta, pero no recupera la llave que cifra tus tarjetas. ¿Cómo quieres abrirlas si pierdes tu celular?»
+
+- **A, recomendada para conservar P1:** Google más código/clave de recuperación que guardas. Permite recuperar sin que el servidor lea; perder también el código y todos los dispositivos hace los datos irrecuperables.
+- **B:** autorizar cada dispositivo desde uno ya habilitado. Sin código que guardar, pero perder todos los dispositivos pierde el acceso cifrado.
+- **C:** recuperación asistida por servidor. Menos pasos, pero cambia la garantía de que el operador no puede descifrar; actualizar P1, contratos y legal antes de implementarla.
+
+A puede añadir B como comodidad si se justifica. No derivar claves de correo, `sub` ni tokens Google. No prometer recuperación solo con Google mientras P1 siga intacta.
+
+## Contratos C0/C1
+
+Salida en `plan/CONTRATOS-v2.md`. C0 cierra límites, interfaces y estados dejando G1 explícito; C1 cierra criptografía/recuperación y UX. U2 depende de ambos. Un implementador independiente debe poder usarlos sin inventar decisiones.
+
+1. **Módulos.** Reusar `tarjeta/` para modelo/editor/exportación; `enlace-corto/` para publicación/resolución; `cuentas/` para identidad; `medios/` para recursos; `reclamos/` para transferencia; `metricas/` para eventos/admin. Ajustar nombres solo con responsabilidades/dependencias documentadas. Interfaces mínimas; ninguna feature toca tablas de otra. App única, no microservicios por defecto. Rutas Next como adaptadores delgados; separar y marcar código server-only.
+2. **Uso por agentes.** Lógica de negocio independiente de UI/transporte. API versionada y documentada con OpenAPI o equivalente: esquemas, errores estables, permisos, paginación, idempotencia y límites. Acceso programático limitado/revocable para cliente independiente, sin confundir cookie web con autorización universal. Probar ciclo sin clics. CLI/MCP como adaptadores posteriores según caso real, reutilizando servicios; no construir los tres por obligación. Documentación descubrible del producto sin indexar tarjetas/reclamos/admin.
+3. **Permisos.** URL de lectura no permite editar/revocar. Propiedad por principal estable; autorización por objeto, credencial de gestión separada de clave repartida. Por defecto mutaciones remotas con cuenta; principal simulado solo en pruebas locales. B no muta tarjeta/imagen de A. Especificar sesiones, CSRF, validación OAuth, expiración y revocación.
+4. **Criptografía.** Envelope/algoritmo/parámetros versionados, cifrado autenticado, claves aleatorias, IV nuevo por cifrado bajo misma clave, AAD vinculado a tipo/id/versión, envoltura y recuperación según G1. Vectores conocidos, alteración/intercambio y pérdida/recuperación, además de pruebas de fuga. Clave fuera de body/query/headers/logs, `state`, `returnTo` y callbacks OAuth. Cliente independiente conserva cifrado local; no mandar claves a un MCP remoto por comodidad. Definir modelo de amenaza: no prometer resistencia a JavaScript malicioso servido por el propio origen.
+5. **Estados.** Separar tarjeta, publicación, medios y reclamo, con dueños y transiciones. Versiones para conflictos, creación idempotente, publicación/borrado coherentes, revocación terminal sin reutilizar id ni resucitar por petición tardía. Errores legibles: inexistente/revocado, clave inválida/incompleta, indisponibilidad temporal. No revelar existencia de pendientes a destinatario incorrecto.
+6. **Local.** Borrador anónimo separado de cuenta/tarjeta; migración ofrecida una vez, imagen/titularidad asociadas a tarjeta. Invalidar respuestas al cambiar sesión. Política de logout, pestañas, cuota local y conflictos local/remoto. Editor abre durante caída con aviso de cambios solo locales; un navegador nuevo sin datos no puede recuperarlos con DB caída.
+7. **Medios/recursos.** Elegir almacén antes de U15 y presupuestar original, logo y miniatura. Limitar bytes/dimensiones, objetos/cuenta, frecuencia y presupuesto global; reserva para mantenimiento/rechazo antes de saturar. Aplicar cuotas al ciphertext; tipos seguros, nosniff, miniaturas rasterizadas y ningún proxy de URL arbitraria. Limpiar huérfanos ante aborto/fallo. Origen propio no sustituye validación. Limitar también lecturas fallidas/eventos que mantienen compute despierto.
+8. **Reclamos.** Pendiente no publicable; huella contra diccionario offline (por ejemplo HMAC con secreto separado), normalización/rotación, sin llamarla anónima. Identidad Google y correo verificado. Reclamo único/atómico; vencimiento a siete días comprobado también al leer/mutar, con reloj servidor. Purga explícita con reintentos/alarma, objetivo inicial horario y SLA efectivo validado. Cron caído no extiende reclamabilidad; DB caída no permite fingir purga. Creador pierde permisos futuros pero pudo guardar copias. Publicación final tras aceptar; si rotar rompe enlaces ya publicados, declararlo.
+9. **Borrado.** Cuenta elimina tarjetas/enlaces cortos/medios/miniaturas/reclamos; tarjeta no elimina hermanas. Definir cache propio/CDN, backups/retención y restauración sin resucitar retirados. Estado visible/reintentos, sin éxito falso con DB suspendida. `/t`, exportaciones y cachés externas no son revocables desde aquí. Cliente que ya leyó puede conservar copia. L1 contrasta plazos y operación.
+10. **Métricas.** Catálogo cerrado acción/canal sin parámetros libres ni id; definir canal sin rastrear visitante. Transporte propio sin cuerpo y sin credenciales explícitamente; sendBeacon puede adjuntar cookies. Sin persistir/correlacionar IP/dispositivo/sesión/tarjeta en métricas; revisar logs de app/infra. Recibir IP de red no equivale a guardarla. Especificar visibilidad, recarga/doble render/reintentos y clics repetidos; eventos no acreditan personas ni mensajes/citas efectivas. Antiabuso sin convertir contador en seguimiento.
+11. **Guardrails.** Extender noindex/cabeceras a `/c`, cuentas, reclamos/admin/medios según contrato. Miniatura pública es excepción de contenido consciente, no de claves o tarjeta completa. Sin originales privados en HTML/RSC/metadata. Suite separa invariantes funcionales v1 de copy v2; no exigir en v2 la frase falsa de cero servidor. Servidor/build de pruebas fresco, no reutilizado de otra sesión.
+
+Una decisión técnica reversible dentro de estos límites la resuelve el director. Solo cambios reales de producto/permisos vuelven al dueño; no abrir un gate por cada firma de función.
+
+## Ola 2 · Tabla única de ejecución
+
+Las fases originales R/A/B/C/D/E/M/L comparten un grafo para validar dependencias cruzadas. Se conservan U0–U19; U4 se divide en preparación/activación. Rutas de Escribe relativas al repo. PROGRESS y el registro de decisiones son excepción transversal: solo los integra el director, nunca un worker. No registrar secretos ni identidades de terceros en la documentación pública.
+
+| Unidad | Qué | Dificultad | Ejecutar con | Por qué | Depende de | Escribe | Verifica | Si falla |
+|---|---|---|---|---|---|---|---|---|
+| U0 | Higiene de identidad real detectada en main; conservar historia | baja | Sonnet low | Cambio acotado | - | plan/DECISIONES.md, scripts/verificar-higiene.mjs, .github/workflows/higiene.yml | SCRIPT: ¿desaparece identidad real sin borrar fixtures ficticios ni reintroducir el nombre en CI público/logs? | GATE G4 |
+| R1 | Dueño prepara Neon pruebas, conexión Preview, OAuth y secretos por nombre | humana | Dueño | Config externa | - | - | SCRIPT: ¿config existe sin imprimir valores? Relato no sustituye verificación | GATE G3 |
+| R2 | Baseline v1, preservar/registrar documentos y U0, crear/reusar v2 aislada | baja | Sonnet low | Proteger estado inicial | U0 | - | SCRIPT: ¿Git identificado y baseline con build nuevo, tipos, lint, unitarios, cabeceras/E2E registrado? | GATE G4 |
+| C0 | Contratos modulares/API, permisos, estados, local, límites y pruebas; G1 pendiente explícito | alta | Opus high o Sol high | Evitar rediseño | R2 | plan/CONTRATOS-v2.md | JUICIO: ¿otro implementador puede cumplir los once contratos sin inventar dueño/permisos/transportes? | GATE G4 |
+| C1 | Cerrar G1 y contrato criptográfico/recuperación | alta | Opus high o Sol high | Privacidad y acceso | C0 | plan/CONTRATOS-v2.md | JUICIO: ¿elección del dueño y escenario de segundo dispositivo cumplen P1/P4 sin derivar secretos de Google? | GATE G1 |
+| U4a | A: preparar monitor en main, sin activación | media | Sonnet medium | Cron exige rama default | C0 | .github/workflows/neon-cuota.yml, scripts/neon-cuota.mjs, scripts/neon-cuota.test.mjs, plan/MONITOR-v2.md | SCRIPT: ¿fixtures cubren umbrales/periodos/egreso/error/403/campo ausente/reposo sin inventar cero? | REINTENTO |
+| L1 | L: investigación legal y textos por lotes autorizados | alta | Director actual; 4 lentes Sonnet medium y 2 Haiku acotados | Fuentes y promesas | C0 | plan/LEGAL-v2.md | JUICIO: ¿diez preguntas con fuentes primarias, auditoría de citas/aplicabilidad y pendientes profesionales explícitos? | GATE G2 |
+| R3 | Aislamiento Production/Preview y protección de v2 publicada con autorización | baja | Sonnet low | Acceso real | R1, R2 | - | SCRIPT: ¿Production sin DB, Preview solo pruebas y petición no autenticada bloqueada? | GATE G3 |
+| U1 | A: medir despertar real en proyecto existente a 0,25 CU | media | Sonnet medium | Costo real | R3 | plan/CONSUMO-v2.md | SCRIPT: ¿consumo/periodo medidos contra 0,0208 CU-h mínimos, contando todas las ramas y sin divulgar IDs? | GATE G3 |
+| U2 | A: esquema/migraciones con dueños, versiones, estados y referencias | alta | Opus high o Sol high | Contratos persistentes | C1 | src/features/enlace-corto/servidor/, src/features/cuentas/servidor/, src/features/medios/servidor/, src/features/reclamos/servidor/, scripts/migrar-v2.mjs, scripts/pruebas-db-v2.mjs, package.json, pnpm-lock.yaml | SCRIPT: ¿dos bases vacías sintéticas alcanzan mismo esquema con un comando y reejecución segura, sin copiar datos productivos? | REINTENTO |
+| U3 | A: DB server-only con timeout/apagado y arranque local | alta | Opus high o Sol high | Disponibilidad | U2 | src/features/enlace-corto/servidor/, src/features/tarjeta/almacenamiento/, src/features/tarjeta/formulario/, e2e/v2-disponibilidad.spec.ts | SCRIPT: ¿sin variable o DB lenta/caída abre editor local y avisa estado, sin secreto en bundle? | REINTENTO |
+| U4b | A: validar API Free y alerta operativa tras autorización | media | Sonnet medium | Probar monitor real | U4a, U3, U1 | plan/MONITOR-v2.md, .github/workflows/neon-cuota.yml, scripts/neon-cuota.mjs, scripts/neon-cuota.test.mjs | SCRIPT: ¿API coincide con consola, schedule corre y fallo controlado avisa al destinatario? | GATE G3 |
+| U5 | A: prototipo de transporte de medios por origen propio | media | Sonnet medium | Evitar duplicar U15 | U3 | src/features/medios/, src/app/api/medios/ | SCRIPT: ¿binario sintético con tipo/límites correctos bajo CSP intacta y sin proxy de URL libre? | REINTENTO |
+| U6 | B: cripto en cliente y recuperación elegida | alta | Opus high o Sol high | Garantías de claves | U5 | src/features/enlace-corto/cripto/, src/features/cuentas/recuperacion/, e2e/v2-cripto.spec.ts | SCRIPT: ¿vectores, IV nuevo, alteración/intercambio y recuperación independiente cumplen C1 sin fuga? | REINTENTO |
+| U11 | C adelantada: Google, sesiones y permisos programáticos | alta | Opus high o Sol high | Autorizar antes de mutar | U6 | src/features/cuentas/, src/app/api/auth/, src/app/cuenta/, package.json, pnpm-lock.yaml, e2e/v2-cuentas.spec.ts | SCRIPT: ¿dos dispositivos acceden según G1 y sesión inválida/OAuth/CSRF se controlan bajo CSP? | REINTENTO |
+| U7 | B: API crear/leer/editar/revocar autorizada, versionada y acotada | alta | Opus high o Sol high | Integridad por objeto | U11 | src/features/enlace-corto/, src/app/api/enlaces/, e2e/v2-api.spec.ts | SCRIPT: ¿B/lector no mutan A, repetir no duplica, conflicto se detecta y revocado no revive? Consumidor sin UI verifica contrato | REINTENTO |
+| U8 | B: receptor corto y degradación | media | Sonnet medium | Fallos comprensibles | U7 | src/features/enlace-corto/, src/app/c/, e2e/v2-disponibilidad.spec.ts | SCRIPT: ¿clave mala/ausente, revocado y DB caída/lenta tienen estados correctos y /t/exportaciones siguen? | REINTENTO |
+| U9 | B: respaldo largo fijo y advertencias | media | Sonnet medium | Promesa honesta | U8 | src/features/tarjeta/enlace/generar-enlace.tsx, messages/, e2e/v2-respaldo.spec.ts | SCRIPT: ¿se entrega respaldo del texto vigente sin imágenes, se advierte permanencia y codec queda intacto? | REINTENTO |
+| U12 | C: varias tarjetas y aislamiento local | media | Sonnet medium | Separar sesiones/datos | U9 | src/features/tarjeta/almacenamiento/, src/features/tarjeta/formulario/, src/features/cuentas/, src/app/mis-tarjetas/, e2e/v2-multitarjeta.spec.ts | SCRIPT: ¿A/B y tres tarjetas no mezclan fotos/titularidad, logout descarta respuestas tardías y conflicto conserva cambios? | REINTENTO |
+| U15 | D: foto/logo cifrados, cuotas y huérfanos | alta | Opus high o Sol high | Recursos coherentes | U12 | src/features/medios/, src/app/api/medios/, src/features/tarjeta/formulario/, src/features/enlace-corto/, e2e/v2-medios.spec.ts | SCRIPT: ¿solo cliente descifra originales, servidor limita bytes y upload fallido no deja huérfanos? | REINTENTO |
+| U16 | D: miniatura pública elegible, aviso previo y retirada | alta | Opus high o Sol high | Exposición deliberada | U15 | src/features/medios/, src/features/enlace-corto/, src/features/tarjeta/formulario/, src/app/c/, src/app/api/medios/, e2e/v2-miniatura.spec.ts | SCRIPT: ¿preview previo local, OG solo autorizado, retirada en origen y cero miniatura en pendientes? | REINTENTO |
+| U17 | E: reclamo atómico/único y expiración | alta | Opus high o Sol high | Transferencia correcta | U16 | src/features/reclamos/, src/features/cuentas/, src/app/reclamar/, src/app/api/reclamos/, e2e/v2-reclamos.spec.ts | SCRIPT: ¿identidad incorrecta, replay/doble reclamo, siete días y OAuth con fragmento cumplen contrato? | REINTENTO |
+| U17b | E: purga ejecutable, reintentos/alarma y objetivo horario | media | Sonnet medium | Borrado sin visitas | U17, U4a | src/features/reclamos/, src/app/api/mantenimiento/, scripts/purga-v2.mjs, scripts/purga-v2.test.mjs, .github/workflows/purga-v2.yml, plan/PURGA-v2.md | SCRIPT: ¿job purga sin visita, reintenta fallo temporal y avisa retraso? Horario real exige G3 | REINTENTO |
+| U13 | C diferida: migración ofrecida de borrador v1 a cuenta/reclamo | alta | Opus high o Sol high | Necesita U17 | U17b | src/features/tarjeta/almacenamiento/, src/features/tarjeta/formulario/, src/features/reclamos/, e2e/v2-migracion-local.spec.ts | SCRIPT: ¿no sube solo, migra una vez, tercero pasa a reclamo y fallo conserva borrador? | REINTENTO |
+| U18 | M: eventos por botón/canal sin credenciales | media | Opus high o Sonnet medium | Privacidad y conteo | U13 | src/features/metricas/, src/app/api/e/, src/features/enlace-corto/, e2e/v2-metricas.spec.ts | SCRIPT: ¿con sesión no salen cookies/id/clave, /t sigue mudo y abuso/repetición quedan acotados sin medir personas? | REINTENTO |
+| U19 | M: admin privado y razones de eventos | media | Sonnet medium | Interpretación correcta | U18 | src/features/metricas/, src/app/admin/, e2e/v2-admin.spec.ts | SCRIPT: ¿no-admin obtiene 404, dueño no ve contadores y umbral 1.000 se aplica por botón? | REINTENTO |
+| U14 | C cierre: borrar tarjeta/cuenta con todas las entidades finales | alta | Opus high o Sol high | Borrado integrado | U19 | src/features/cuentas/, src/features/enlace-corto/, src/features/medios/, src/features/reclamos/, src/features/tarjeta/almacenamiento/, e2e/v2-borrado.spec.ts | SCRIPT: ¿se retira todo lo propio, fallos/reintentos no mienten/resucitan y /t/copias externas quedan advertidas? | REINTENTO |
+| U10 | L: copy v2, rutas protegidas y suites por versión | alta | Opus high o Sol high | Promesas y guardrails | U14, L1 | src/features/legal/, messages/, src/app/, src/i18n/mensajes.test.ts, src/shared/seguridad/, src/proxy.ts, scripts/verificar-headers.mjs, e2e/, README.md, package.json | SCRIPT: ¿v2 no afirma cero servidor, main conserva copy y rutas nuevas están protegidas sin debilitar las viejas? | REINTENTO |
+| V0 | Integración final, docs API/traspaso y cliente sin UI | alta | Sonnet medium; Sol high si hay evidencia nueva | Cierre observable | U10, U4b | docs/api-v2/, scripts/cliente-aceptacion-v2.mjs, e2e/, plan/ACEPTACION-v2.md, plan/TRASPASO-v2.md, src/app/llms.txt/route.ts | SCRIPT: ¿matriz completa, contrato/documentación coincide, cliente sin clics funciona con permisos y no filtra secretos? | GATE G4 |
+| F0 | Dueño decide fusión, standby o descarte y convivencia v1/v2 | humana | Dueño | Producto y producción | V0 | - | JUICIO: ¿evidencia técnica/legal/operacional y física cerrada y opción autorizada expresamente? | GATE G3 |
+
+**U17b:** el disparador horario puede extender la excepción de infraestructura U4a en main, sin código de app v2 dentro de v1. Implementación de purga en v2; mecanismo autenticado y limitado a Preview definido en C0. Monitor sigue cada seis horas aunque purga tenga otro horario. Medir costo de despertares; no exponer mantenimiento anónimo. Cambio incompatible con plan/proveedor → G4. Pruebas remotas pendientes de G3 no se marcan completadas por fixtures.
+
+**Trabajo local y transición operacional:** U2 puede ejecutarse con bases locales sintéticas tras C1; U7 no espera una alerta remota. U1/U4b sí deben cerrarse antes de V0 y de apertura externa. U4b y U17b usan workflows y documentos separados; el director coordina secretos, entornos y operaciones remotas compartidas. V0 prepara y prueba el runbook de monitor/purga por entorno: destino, autenticación, responsable, workflow deshabilitado y reactivación. Si F0 autoriza producción o fork, ejecutar allí la activación autorizada y un fallo controlado con entrega de alerta antes de habilitar reclamos a personas reales. Mientras siga exploratoria, Production conserva cero DB. No considerar completada una transición a producción por haber probado Preview.
+
+**Integración:** documentos/U0 en main → R2 crea v2. U4a/U4b y disparador U17b a main como infraestructura y luego hacia v2, nunca app v2 hacia main antes de F0. En v2, seguir grafo; legal es hoja independiente. Actualizar/rebasar contra destino vigente antes de integrar, resolver conflictos y verificar. Un escritor por checkout/worktree, lockfile/migraciones/DB/puertos/contratos en serie. El director amplía una frontera por escrito antes de que un worker toque otra ruta. Mantener cola de commits, destino, riesgo, evidencia y permiso pendiente en PROGRESS.
+
+## Verificación y operación
+
+La aceptación se ejecuta sobre build de producción y un servidor/puerto propios. Consultar scripts vigentes en package.json antes de fijar comandos. Registrar comando, revisión Git, resultado y límites; no presentar una fixture como prueba remota. Mantener una línea base de v1 y separar assertions de copy por versión.
+
+| Escenario | Evidencia mínima |
+|---|---|
+| main / v1 | Build, tipos, lint, pruebas aplicables, receptor, exportaciones y cabeceras conservados tras U0/infra |
+| v2 sin configuración | Arranca y conserva edición local, /t y exportación; no expone secretos ni inventa éxito de persistencia |
+| v2 configurada | Dos cuentas y dos dispositivos sintéticos; permisos por objeto, recuperación elegida, varias tarjetas, medios y reclamos |
+| Falla y concurrencia | DB caída/lenta/suspendida, cuota llena, doble petición/reclamo, conflicto de versión, logout con respuesta pendiente y reintento de borrado |
+| Privacidad | Inspección de red/logs/almacenamiento con sesión activa: ninguna clave de fragmento o texto descifrado al servidor; métricas sin credenciales |
+| API utilizable por agentes | Contrato documentado y consumidor sin UI que crea, lee, edita y revoca con identidad, permisos, límites y errores verificables; cripto local |
+| Experiencia real | Recorrido visual y accesibilidad; WhatsApp/OG y QR físicos en iOS/Android cuando exista Preview autorizado; pendientes explícitos hasta medir |
+
+**Neon Free y monitor.** No implementar contra `/consumption_history/v2/projects`: la referencia oficial excluye Free. Evaluar datos de proyecto/rama disponibles para el plan contratado y cotejar campos, unidades y período con consola antes de afirmar cobertura. Si no existe medición completa, documentar la brecha y resolverla en G4; nunca mostrar cero como sustituto de un dato ausente. `idle` significa inactividad, no agotamiento de cuota. Separar CU-h, almacenamiento y transferencia. El cálculo 0,25 CU × 5/60 h = 0,0208 CU-h solo estima una cola mínima de inactividad; no mide capacidad por visita. Incluir consultas, purga, monitor y todas las ramas al estimar consumo. Verificar límites vigentes al ejecutar y no activar pago/upgrade automáticamente.
+
+GitHub `schedule` opera desde la rama por defecto: U4a y el disparador de U17b son excepciones de infraestructura en main. `workflow_dispatch` también debe estar disponible allí. Monitor cada seis horas; purga con objetivo horario, costo medido y alarma de retraso. Definir destinatario y comprobar un fallo controlado: la notificación no se presume entregada al dueño por existir un workflow. Sin autorización de push/secretos/Preview, preparar y probar localmente y dejar la verificación remota pendiente en PROGRESS. No desactivar protección de todo el proyecto Vercel para una prueba OG; usar un alcance sintético aislado autorizado.
+
+Fuentes técnicas verificadas durante la revisión; revalidar disponibilidad al implementar: [Neon consumo por proyecto](https://api-docs.neon.tech/reference/getconsumptionhistoryperprojectv2), [detalle de proyecto](https://api-docs.neon.tech/reference/getproject), [planes Neon](https://neon.com/docs/introduction/plans), [GitHub eventos de workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [notificaciones de Actions](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs), [Google OIDC](https://developers.google.com/identity/openid-connect/reference), [Beacon y credenciales](https://www.w3.org/TR/beacon/#processing-model).
+
+**L1: revisión legal.** Antes de datos reales, resolver con evidencia vigente: (1) tratamiento de cifrado y metadatos; (2) responsables/encargados; (3) aplicación de RNBD y sus umbrales; (4) promesas distintas de v1/v2; (5) transferencias internacionales; (6) datos de terceros y reclamo; (7) miniatura pública, consentimiento y retirada; (8) consultas/reclamos y plazos; (9) menores/datos sensibles; (10) logs técnicos de visitantes. Es investigación preparatoria, no dictamen profesional. La estimación histórica de 1–1,6 millones de tokens no fue medida ni autorizada como gasto.
+
+Conservar las siete funciones de revisión legal como asignaciones sucesivas: dirección/síntesis, cuatro análisis especializados y dos verificaciones de citas. Aplicar ruteo OPS vigente y preflight; como máximo tres workers y dos frontier contando al director. No lanzar siete agentes simultáneos ni un director hijo que cree nietos. El director actual integra la revisión; el cierre profesional y el presupuesto que corresponda siguen en G2. No bloquear el trabajo técnico con datos sintéticos por una instrucción histórica que prohibía toda migración antes del dictamen.
+
+**P12: traspaso de dominio.** Producir una nota de migración, sin implementarla: inventariar basePath/origen, URLs absolutas, OG, robots, CSP, Google OAuth, cookies, API y enlaces emitidos. Evaluar convivencia/redirección manteniendo fragmentos y QR ya distribuidos. No prometer que cambiar dominio acorta todos los enlaces: depende del prefijo completo elegido. No hacer un spike de dominio en esta ola.
+
+## Kickoff autónomo
+
+1. Leer bootstrap OPS y configuración del proyecto; recuperar Engram `mem_context` para `ops`. Este plan gobierna v2. PROGRESS contiene estado actual e historia: las entradas antiguas no reabren decisiones superadas. Consultar la revisión solo para ampliar evidencia concreta.
+2. Inspeccionar estado Git, rama, remotos y worktrees sin descartar cambios ajenos. Conservar los documentos de esta consolidación y registrarlos por separado antes de cambiar de rama. Si v2 no existe, crearla en R2 desde main con U0/documentos integrados; no sustituirla por el formato v2 del codec existente.
+3. Validar el grafo antes de despachar con `node C:\OPS\.claude\scripts\validar-grafo-olas.mjs C:\OPS\_VelOS\proyectos\tarjetica\plan\PLAN-ola-2-propuesta.md --ola 2`. Corregir errores. Una capa paralela no autoriza compartir checkout, archivos, lockfile, esquema DB o puertos.
+4. Solicitar la elección G1 pronto, explicando sus consecuencias y la recomendación. Mientras llega, avanzar U0, R1/R2, C0 y preparación de monitor/legal según permisos. No decidir silenciosamente una recuperación que altere P1. Un prototipo con identidad simulada puede avanzar sin convertirse en persistencia final.
+5. Antes de cada despacho/reanudación, comprobar disponibilidad con el preflight OPS. Director conserva contratos e integración; worker recibe unidad, entradas públicas mínimas, frontera, aceptación y prohibición de crear workers. No cargar `_JOS`, secretos o corpus privado en workers. Un solo escritor de PROGRESS/decisiones: el director.
+6. Ejecutar una unidad verificable por commit local, con modelo proporcional. Usar scripts deterministas para mecánica; Sonnet para implementación acotada y Opus high o Sol high para contratos/riesgo. Revisión independiente centrada en seguridad/contratos o evidencia nueva, sin reauditar toda la base en cada cambio. Aplicar el límite operativo de gasto vigente de OPS; si no existe un presupuesto cuantificado autorizado, no iniciar la auditoría legal masiva y registrar antes su estimación en G2.
+7. Integrar siguiendo dependencias y fronteras. Revisar diff, pruebas apropiadas y `git diff --check`. Tras dos intentos sobre el mismo bloqueo, reducir el problema y escalar G4 con evidencia; continuar unidades independientes. No relajar CSP, auth, cifrado o aceptación para conseguir verde.
+8. Mantener autorización separada del estado técnico. Preparar cambios locales y evidencia; no efectuar push, despliegue, gasto, publicación ni fusión de v2 en main sin autorización aplicable. No pedir secretos en chat: indicar la configuración humana segura necesaria. Si una autorización ya existe explícitamente para la acción, respetarla sin repetir preguntas.
+9. Cerrar cada checkpoint con unidades hechas, comandos/resultados, archivos/commits, gates abiertos, cambios ajenos y siguiente unidad. Las pruebas físicas o remotas no ejecutadas permanecen pendientes. Si se agota contexto, entregar este estado autosuficiente para reanudar; no volver a planificar el alcance.
+10. En V0/F0 presentar evidencia técnica, operacional y legal y las opciones de fusión/standby/descarte. El dueño decide producción y convivencia. Este documento autoriza preparar la ejecución; no declara la v2 implementada ni publicada.
+
+## Correcciones integradas y trazabilidad
+
+Revisión base: [REVISION-v2-2026-09-16.md](./REVISION-v2-2026-09-16.md), lectura completa del plan original y debate con Sol high. Se conservaron P1–P12; se hicieron explícitos contratos, dependencias y excepciones de infraestructura.
+
+| Riesgo discutido | Resolución en este plan |
+|---|---|
+| Google no recupera por sí solo claves cliente | G1/C1 antes de persistencia final; no confundir autenticación con descifrado |
+| Edición/revocación o automatización sin permisos por objeto | C0, U11 antes de U7 y aceptación con consumidor sin UI |
+| Monitor en rama no programable o API no disponible en Free | U4a en main, U4b medido y fuentes/limitaciones explícitas |
+| Respaldo largo confundido con enlace revocable | P3/U9: instantánea permanente sin imágenes; advertencia y codec preservados |
+| Reclamo sin purga o promesa imposible de retirar copias | U17/U17b, TTL lógico y eliminación programada; límites de copias ya entregadas |
+| Borrado antes de terminar medios/reclamos | U14 después de entidades finales; reintentos, cachés y restauración |
+| Cuota agotada, abuso y estado local mezclado | Límites previos a persistencia, escenarios de falla y aislamiento por cuenta/tarjeta |
+| Métricas identificables o conclusiones estadísticas excesivas | Credenciales omitidas, eventos no personas y umbral editorial sin inferencia causal |
+| Rutas nuevas fuera de cabeceras y pruebas con copy v1 | U10/V0 extienden guardrails y separan assertions por versión |
+| Feature monolítica sin consumo programático | Módulos y servicios con contratos; API documentada/ejercitada; CLI/MCP como adaptadores futuros |
+
+La versión previa sigue accesible en Git. El archivo de planes de Claude se conserva como referencia histórica y remite aquí. Estado al consolidar: planificación terminada; U0 y v2 todavía sin ejecutar. G1 y verificaciones externas pendientes no se presentan como decisiones o pruebas cerradas.
