@@ -13,7 +13,7 @@
  */
 export const AVISO_PRIVACIDAD_MD = `# Política de Tratamiento de Datos Personales y Términos de Uso de Tarjetica
 
-**Última actualización: 15 de septiembre de 2026**
+**Última actualización: 30 de diciembre de 2026**
 
 Este documento cumple dos funciones a la vez, como lo exige la Ley 1581 de 2012: es la **Política de Tratamiento de Datos Personales** (el documento completo, siempre disponible) y también sirve como el **Aviso de Privacidad** (el resumen que ves antes de usar la herramienta). Van juntos en una sola página porque Tarjetica es un proyecto pequeño y separarlos en dos documentos no le agregaría claridad a nadie; el contenido cubre lo que la norma exige para ambos.
 
@@ -74,7 +74,7 @@ Si subes una foto:
 
 - **No usamos cookies de rastreo.**
 - **No hay herramientas de analítica de terceros** (ni Google Analytics, ni píxeles publicitarios, ni SDKs de medición).
-- El único almacenamiento del navegador que usamos es el \`localStorage\` descrito arriba, y se usa exclusivamente para lo que es la función principal del producto: guardar tu propia tarjeta para que la vuelvas a encontrar cuando regreses.
+- En tu navegador guardamos tres cosas: tu tarjeta con sus ajustes, para que la encuentres cuando regreses; una marca que solo dice que en este dispositivo ya se contó una tarjeta creada, para no contarla dos veces; y, si cambias el idioma, una cookie que recuerda tu elección por un año. El botón "Borrar mis datos de este dispositivo" borra las dos primeras. La cookie de idioma no contiene datos tuyos y se borra desde tu navegador.
 
 Por eso no verás un banner de consentimiento de cookies. Bajo el criterio de almacenamiento "estrictamente necesario" que usa la normativa europea de privacidad electrónica (ePrivacy), un almacenamiento indispensable para prestar el servicio que el usuario pidió no requiere consentimiento previo. Si algún día agregáramos analítica u otro tipo de seguimiento, ese banner aparecería y este documento se actualizaría antes.
 

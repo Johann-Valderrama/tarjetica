@@ -668,3 +668,6 @@
 - 2026-12-30 **"Borrar mis datos de este dispositivo" borra también la marca del conteo** (`tarjetica:ping:card_created`). Se conservaba a
   propósito para no inflar el conteo en un equipo compartido; la promesa de no dejar rastro pesa más. Quien borre y cree otra tarjeta cuenta
   dos veces : Johann.
+- 2026-12-30 **La política de privacidad (§2.3) nombra lo que se guarda en el navegador:** tarjeta con sus ajustes, marca del conteo y cookie
+  de idioma. Decía que solo la tarjeta. Falta que un abogado revise el párrafo siguiente, que justifica no mostrar aviso de cookies por
+  "estrictamente necesario" : Johann.
