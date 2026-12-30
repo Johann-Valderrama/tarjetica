@@ -704,6 +704,11 @@ Modelo esperado: Sonnet.M. Si eres mas debil, avisa y espera.
   `src/features/tarjeta/almacenamiento/local.ts`. No guarda datos personales, pero contradice la promesa
   de `local.ts:22-23` de que el borrado no deja rastro. No hay nada que decidir antes: próximo paso,
   un test en `local.test.ts` que lo reproduzca y hacerlo pasar. `Sonnet.M`
+- [ ] **v1, prueba E2E al borde de su límite (anotado 2026-12-29).** `e2e/exportar-jpeg.spec.ts:137`
+  (el QR de la imagen sigue siendo escaneable) tarda unos 35 s sola en el PC de Windows y su límite es
+  de 30 s, así que pasa o falla según la carga del equipo, sin que el producto tenga nada. Medido igual
+  con Next 16.3.5 y con 16.4.5. Mientras tanto se corre aparte con `--timeout=120000`. Próximo paso:
+  medir en qué se va el tiempo antes de subirle el límite. `Sonnet.M`
 - [ ] **Ola 4: gate físico 4e, escanear el QR de la tarjeta llena de una pantalla a otra.** Es el
   único punto de la Ola 4 que queda abierto, y el árbitro de si llevar TODO dentro del QR aguanta.
   Condiciones que sí cuentan: unos 20 cm, brillo normal de evento y luz artificial de interior, no
