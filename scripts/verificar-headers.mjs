@@ -39,6 +39,7 @@ async function arrancarServidor() {
   const binNext = fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url))
   const proceso = spawn(process.execPath, [binNext, 'start', '--port', String(PUERTO)], {
     stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
   })
   const base = 'http://localhost:' + PUERTO
   for (let intento = 0; intento < 60; intento++) {
@@ -106,7 +107,7 @@ try {
   // CSP bloqueaba TODOS sus scripts. Una CSP correcta que tumba la app es peor que no tenerla,
   // porque se ve igual de bien desde las cabeceras. Se comprueba sobre el HTML servido.
   const html = await home.text()
-  const etiquetasScript = html.match(/<script\b[^>]*>/g) ?? []
+  const etiquetasScript = html.match(/<script\b[^>]*>/gi) ?? []
   const sinNonce = etiquetasScript.filter((e) => !/\bnonce=/.test(e))
   comprobar(
     'la home sirve al menos un <script> (si no, no hay nada que hidratar)',
