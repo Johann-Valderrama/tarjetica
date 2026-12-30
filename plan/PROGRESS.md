@@ -698,12 +698,11 @@ Modelo esperado: Sonnet.M. Si eres mas debil, avisa y espera.
 - [x] **Firma con dominio completada 2026-09-13:** `tarjetica-app.vercel.app`, fuera del vCard.
 - [x] **DECISION CERRADA 2026-09-08: la paleta del EDITOR**, por la opcion A. Repintado con los
   tokens, con el contraste medido en la suite y guards que impiden la reincidencia.
-- [ ] **v1, defecto de `borrarTodo()` (anotado 2026-09-16, arreglo aparte en `main`, no en `v2`).**
+- [x] **v1, defecto de `borrarTodo()` (anotado 2026-09-16; corregido 2026-12-30 en v1 y en v2, con prueba).**
   "Borrar mis datos de este dispositivo" no barre la clave `'tarjetica:ping:card_created'` que escribe
   `src/features/metricas/ping-de-tarjeta-creada.tsx:25`, porque no está en `CLAVES_CONOCIDAS` de
   `src/features/tarjeta/almacenamiento/local.ts`. No guarda datos personales, pero contradice la promesa
-  de `local.ts:22-23` de que el borrado no deja rastro. No hay nada que decidir antes: próximo paso,
-  un test en `local.test.ts` que lo reproduzca y hacerlo pasar. `Sonnet.M`
+  de `local.ts:22-23` de que el borrado no deja rastro. La marca se conservaba a propósito; Johann decidió borrarla.
 - [ ] **v1, prueba E2E al borde de su límite (anotado 2026-12-29).** `e2e/exportar-jpeg.spec.ts:137`
   (el QR de la imagen sigue siendo escaneable) tarda unos 35 s sola en el PC de Windows y su límite es
   de 30 s, así que pasa o falla según la carga del equipo, sin que el producto tenga nada. Medido igual

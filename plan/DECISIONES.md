@@ -664,3 +664,7 @@
   "borrador", criterios EARS por unidad, enlaces a P1–P12 y G1). PRP, PROGRESS y DECISIONES los escribe
   solo el director al integrar cada unidad; cada feature deja un README de "cómo funciona" en su carpeta;
   V0 actualiza README y `_PROYECTO.md` : Johann.
+
+- 2026-12-30 **"Borrar mis datos de este dispositivo" borra también la marca del conteo** (`tarjetica:ping:card_created`). Se conservaba a
+  propósito para no inflar el conteo en un equipo compartido; la promesa de no dejar rastro pesa más. Quien borre y cree otra tarjeta cuenta
+  dos veces : Johann.

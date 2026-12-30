@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { ping } from '@/features/metricas/ping'
+import { CLAVE_CONTEO } from '@/features/tarjeta/almacenamiento/local'
 
 /**
  * `card_created` (unidad 7c). Solo se monta en el editor.
@@ -16,20 +17,16 @@ import { ping } from '@/features/metricas/ping'
  * de nuevo cuenta dos. Es el limite que impone no tener servidor; contarlo de otro modo exigiria
  * identificar a la persona, que es justo lo que el producto promete no hacer.
  *
- * La clave va con el mismo prefijo que el resto del almacen, para que el boton de "borrar mis datos
- * de este dispositivo" no la deje huerfana... y **a proposito NO la borra**: si la borrara, cada
- * limpieza de un equipo compartido de stand inflaria el conteo. Se limpia solo cuando el usuario
- * borra los datos del sitio desde el navegador, que es cuando de verdad vuelve a ser un dispositivo
- * nuevo.
+ * "Borrar mis datos de este dispositivo" tambien borra la marca (2026-12-30). Antes se conservaba para
+ * no inflar el conteo en un equipo compartido, pero la promesa de no dejar rastro pesa mas que el numero.
  */
-const CLAVE = 'tarjetica:ping:card_created'
 
 export function PingDeTarjetaCreada({ listo }: { listo: boolean }) {
   useEffect(() => {
     if (!listo) return
     try {
-      if (window.localStorage.getItem(CLAVE)) return
-      window.localStorage.setItem(CLAVE, '1')
+      if (window.localStorage.getItem(CLAVE_CONTEO)) return
+      window.localStorage.setItem(CLAVE_CONTEO, '1')
     } catch {
       // Almacenamiento bloqueado (modo privado, cuota llena). Sin marca no se puede evitar el
       // doble conteo, asi que no se pingea: un numero inflado miente peor que uno que falta.

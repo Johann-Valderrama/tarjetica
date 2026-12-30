@@ -84,14 +84,16 @@ test.describe('2d · la confirmacion es un GATE, no un aviso', () => {
     await page.fill('#n', 'Daniel')
     await expect(page.getByTestId('estado-guardado')).toHaveText('Guardado en este dispositivo')
 
+    // Con la tarjeta completa queda ademas la marca del conteo: sin ella, esta prueba no veria si sobrevive.
+    await page.fill('#co', 'daniel@ejemplo.com')
+    await expect.poll(() => page.evaluate(() => Object.keys(localStorage))).toContain('tarjetica:ping:card_created')
+
     await page.getByRole('button', { name: 'Borrar mis datos de este dispositivo' }).click()
     await page.reload()
 
     await expect(page.locator('#n')).toHaveValue('')
-    // No basta con que el editor se vea vacio: la clave no puede existir.
-    const claves = await page.evaluate(() => Object.keys(localStorage))
-    expect(claves).not.toContain(CLAVE_TARJETA)
-    expect(claves).not.toContain(CLAVE_FOTO)
+    // No basta con que el editor se vea vacio: no puede quedar NINGUNA clave del producto.
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tarjetica')))).toEqual([])
   })
 
   test('las advertencias de ubicacion y texto libre estan pegadas a su campo', async ({ page }) => {

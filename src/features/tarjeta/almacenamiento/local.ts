@@ -35,9 +35,11 @@ const CLAVE_LOGO = 'tarjetica.logo'
  * dispositivo es lo coherente. Y el boton de borrar se la lleva junto con todo lo demas.
  */
 const CLAVE_CONFIRMACION = 'tarjetica.confirmacion'
+/** La escribe `metricas` para contar una vez por dispositivo. Vive aqui para que el borrado no la olvide. */
+export const CLAVE_CONTEO = 'tarjetica:ping:card_created'
 
 /** Todas las claves que este producto ha usado alguna vez. El borrado las barre TODAS. */
-const CLAVES_CONOCIDAS = [CLAVE_TARJETA, CLAVE_FOTO, CLAVE_LOGO, CLAVE_CONFIRMACION] as const
+const CLAVES_CONOCIDAS = [CLAVE_TARJETA, CLAVE_FOTO, CLAVE_LOGO, CLAVE_CONFIRMACION, CLAVE_CONTEO] as const
 
 /** Version del formato guardado. Sube cuando el envoltorio cambie de forma incompatible. */
 export const VERSION_ALMACEN = 1

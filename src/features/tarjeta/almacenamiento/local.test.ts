@@ -135,6 +135,7 @@ describe('almacenamiento local (unidad 1d)', () => {
     guardarTarjeta({ n: 'Daniel' })
     guardarFoto({ dataUrl: 'data:image/jpeg;base64,AAAA' })
     guardarLogo({ dataUrl: 'data:image/png;base64,AAAA' })
+    almacen.setItem('tarjetica:ping:card_created', '1')
     expect(borrarTodo()).toBe(true)
     expect(almacen.getItem(CLAVES.tarjeta)).toBeNull()
     expect(almacen.getItem(CLAVES.foto)).toBeNull()
